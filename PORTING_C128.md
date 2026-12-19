@@ -1,0 +1,109 @@
+# Valutazioni e Roadmap di Porting — `com.github.c128lib.retro-assembler`
+
+Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) verso una versione dedicata al **Commodore 128** (`com.github.c128lib.retro-assembler`).
+
+- **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
+- **Plugin target**: `com.github.c128lib.retro-assembler`
+- **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
+- **Stato attuale**: valutazioni completate, porting non ancora avviato
+
+---
+
+## 1. Compatibilità dei moduli esistenti
+
+| Modulo / Dominio | Stato | Note |
+| :--- | :--- | :--- |
+| `compilers/kickass` | Compatibile | `KickAssembleAdapter` e `CommandLineBuilder` usano flag standard (`-libdir`, `-define`, `-o`, `-odir`, `-binfile`, `-vicesymbols`). Nessuna logica C64-specifica. |
+| `dependencies` | Compatibile | `ResolveGitHubDependencyUseCase` scarica archivi generici `https://github.com/{name}/archive/{version}.tar.gz`, quindi supporta già repository `c128lib/*`. |
+| `processors/charpad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
+| `processors/spritepad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
+| `processors/goattracker` | Compatibile | Invoca `gt2reloc` per il chip SID (presente e compatibile anche su C128). |
+| `processors/image` | Compatibile (VIC-II) | `C64CharsetWriter` (8×8 charset) e `C64SpriteWriter` (24×21 sprite, 64 byte) generano dati VIC-II riutilizzabili. Valutare rinomina semantica e futuri writer VDC. |
+| `flows` | Compatibile | Orchestrazione generica basata su Gradle Workers API. |
+| `shared` | Da adeguare (namespace/default) | Contiene `RetroAssemblerPluginExtension` con default `viceExecutable = "x64sc"`. |
+| `emulators/vice` | Da verificare | Usa `extension.viceExecutable`; verificare compatibilità di tutti i flag CLI con `x128`. |
+| `testing/64spec` | Da verificare / adattare | Esegue test su VICE e parsea l'output PETSCII con regex `\((\d+)/(\d+)\)`. Verificare funzionamento in modalità C128 nativa. |
+| `infra/gradle` | Da adeguare | Entry point del plugin, coordinate, `id`, `group`, metadati Plugin Portal e task `copySubProjectClasses`. |
+
+---
+
+## 2. Piano operativo di porting
+
+### Fase 0 — Preparazione repository e baseline
+
+- [ ] Inizializzare il repository Git (al momento non è presente `.git`) e collegarlo al remote `c128lib`.
+- [ ] Verificare il build iniziale prima delle modifiche (`./gradlew build` / `./gradlew test`).
+- [ ] Decidere la versione iniziale del plugin C128 (es. `0.1.0` o `1.0.0`).
+- [ ] Definire il destino dell'URL di download di Kick Assembler (`https://github.com/c64lib/asm-ka/releases/download/...`): mantenere `c64lib/asm-ka`, creare un mirror sotto `c128lib` o renderlo configurabile via DSL.
+
+### Fase 1 — MVP C128 (rebranding + `x128`)
+
+#### 1.1 Identità Gradle e coordinate
+- [ ] Aggiornare `group` in `build.gradle.kts` (`com.github.c64lib` → `com.github.c128lib`).
+- [ ] Aggiornare `group` in tutti i `build.gradle.kts` dei sotto-moduli (`com.github.c64lib.retro-assembler...` → `com.github.c128lib.retro-assembler...`).
+  - > **Attenzione**: in `infra/gradle/build.gradle.kts`, il task `copySubProjectClasses` filtra le dipendenze locali con `it.moduleGroup.startsWith(project.group.toString())`. Un `group` incoerente produce un JAR del plugin incompleto (`ClassNotFoundError` a runtime).
+- [ ] Aggiornare `infra/gradle/build.gradle.kts`:
+  - `id = "com.github.c128lib.retro-assembler"`
+  - `displayName` e `description` orientati al Commodore 128
+  - `implementationClass = "com.github.c128lib.gradle.RetroAssemblerPlugin"`
+  - `pluginBundle`: `website`, `vcsUrl`, `tags` (es. sostituire/integrare `mos6510` con `mos8502`, `c128`, `vdc`)
+- [ ] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (e relative directory).
+
+#### 1.2 Emulatore VICE (`x128`)
+- [ ] In `shared/gradle/.../dsl/RetroAssemblerPluginExtension.kt`, cambiare il default:
+  - `var viceExecutable = "x64sc"` → `"x128"`
+- [ ] In `emulators/vice/.../RunTestOnViceAdapter.kt`, verificare su `x128` tutti i flag CLI attualmente emessi:
+  - `-warp`, `-verbose`, `-console`, `+confirmonexit`
+  - `+drive8truedrive`, `-virtualdev8`, `+autostart-handle-tde`, `-fslongnames`, `+sound`
+  - `-fs8`, `-autostart`, `-jamaction`, `-autostartprgmode`, `-moncommands`, `-chdir`
+- [ ] Verificare il comportamento di `x128` all'avvio in modalità nativa C128 (40 vs 80 colonne, flag `-80col`/`+80col`, assenza di `-go64`).
+
+#### 1.3 Framework di test (`testing/64spec`)
+- [ ] Verificare compatibilità della libreria `64spec` (o eventuale port/equivalente `128spec`) in modalità C128 nativa (gestione banchi MMU, indirizzi KERNAL e schermo differenti da C64 per scrittura risultati).
+- [ ] Aggiornare `Run64SpecTestUseCase`, `Test.kt` e descrizioni task se viene introdotto un framework di test specifico per C128.
+- [ ] Eseguire un test end-to-end su `x128` verificando il parsing del file di output PETSCII.
+
+#### 1.4 Kick Assembler
+- [ ] Aggiornare (o parametrizzare) l'URL in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
+- [ ] Verificare il supporto delle versioni di Kick Assembler target per istruzioni/modalità C128 (8502).
+
+#### 1.5 Documentazione, licenza e verifica finale
+- [ ] Verificare l'intestazione `LICENSE` e la compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))` in `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts`).
+- [ ] Aggiornare `README.md`, `CLAUDE.md`, `CHANGES.adoc` e `doc/`.
+- [ ] Eseguire `./gradlew build` e `./gradlew :infra:gradle:jar` verificando il contenuto del JAR generato.
+- [ ] Testare il plugin su un progetto C128 consumatore reale (es. pubblicazione locale su `mavenLocal()`).
+
+---
+
+### Fase 2 — Evoluzioni specifiche Commodore 128 (post-MVP)
+
+- [ ] **DSL dedicata a `x128`**: esporre opzioni per modalità video iniziale (40/80 colonne), configurazione RAM/banchi e parametri specifici C128.
+- [ ] **Supporto asset VDC (80 colonne)**: estendere `processors/image` con writer dedicati per charset/grafica/attributi VDC (oltre ai writer VIC-II esistenti).
+- [ ] **Rinomina semantica writer VIC-II**: opzionalmente rinominare `C64CharsetWriter` / `C64SpriteWriter` in nomi neutri o VIC-II-specifici (`Vic2CharsetWriter`, `Vic2SpriteWriter`).
+- [ ] **Supporto multi-CPU / assembler aggiuntivi**: valutare se aggiungere un modulo `compilers/<z80>` sfruttando l'architettura esagonale.
+
+---
+
+## 3. Debito tecnico da valutare
+
+Elementi rilevati nel repository attuale che potrebbero convenire sistemare durante il porting:
+
+- [ ] **Rimozione di `jcenter()`** da `build.gradle.kts` e `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts` (repository dismesso).
+- [ ] **Aggiornamento stack di build**: attualmente Kotlin `1.7.0`, Java `11`, `com.gradle.plugin-publish` `0.14.0` (valutare upgrade a `1.x+` per la pubblicazione sul Gradle Plugin Portal).
+- [ ] **Publishing repository locale hardcoded** in `infra/gradle/build.gradle.kts` (`../../../consuming/maven-repo`).
+- [ ] **Typo nel package** `shared.gradle.fllter` (`BinaryInterleaver.kt`, `Nybbler.kt`).
+
+---
+
+## 4. Note strategiche: fork dedicato vs upstream
+
+- Un **fork dedicato** (`com.github.c128lib.retro-assembler`) ha pieno senso se il plugin evolverà con funzionalità specifiche del Commodore 128 (es. `128spec`, VDC 80 colonne, opzioni `x128`/MMU, eventuale toolchain Z80).
+- Se invece l'obiettivo rimane limitato al cambio di default (`x64sc` → `x128`) e rebranding, va tenuto presente il costo di manutenzione nel tempo per riallineare bugfix e aggiornamenti Gradle dal repository `c64lib`.
+
+---
+
+## 5. Registro avanzamento
+
+| Data | Fase / Attività | Stato | Note |
+| :--- | :--- | :--- | :--- |
+| 2026-12-19 | Analisi iniziale del repository e stesura valutazioni | Completata | Creato documento di riferimento |
