@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `com.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: valutazioni completate, porting non ancora avviato
+- **Stato attuale**: Fase 0 completata, pronto per avviare la Fase 1 (MVP C128)
 
 ---
 
@@ -31,10 +31,10 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 
 ### Fase 0 — Preparazione repository e baseline
 
-- [ ] Inizializzare il repository Git (al momento non è presente `.git`) e collegarlo al remote `c128lib`.
-- [ ] Verificare il build iniziale prima delle modifiche (`./gradlew build` / `./gradlew test`).
-- [ ] Decidere la versione iniziale del plugin C128 (es. `0.1.0` o `1.0.0`).
-- [ ] Definire il destino dell'URL di download di Kick Assembler (`https://github.com/c64lib/asm-ka/releases/download/...`): mantenere `c64lib/asm-ka`, creare un mirror sotto `c128lib` o renderlo configurabile via DSL.
+- [x] Inizializzare il repository Git (già inizializzato su `master`, commit iniziale `ca8c655`). Collegamento al remote `c128lib` rinviato su decisione utente.
+- [x] Verificare il build iniziale prima delle modifiche: `gradle-7.6.1 test --no-daemon` con JDK 21 → **BUILD SUCCESSFUL** (147 task, nessun test fallito). Nota: `build` si ferma su `:dependencies:spotlessKotlinCheck` per fine riga CRLF vs LF su Windows (`.gitattributes` imposta `eol=lf` solo per `gradlew`).
+- [x] Decidere la versione iniziale del plugin C128: **`0.1.0`** (impostata in `build.gradle.kts`).
+- [x] Definire il destino dell'URL di download di Kick Assembler: mantenere **`https://github.com/c64lib/asm-ka/releases/download/${command.version}/KickAss.jar`**.
 
 ### Fase 1 — MVP C128 (rebranding + `x128`)
 
@@ -64,7 +64,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [ ] Eseguire un test end-to-end su `x128` verificando il parsing del file di output PETSCII.
 
 #### 1.4 Kick Assembler
-- [ ] Aggiornare (o parametrizzare) l'URL in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
+- [x] Deciso di mantenere l'URL di `c64lib/asm-ka` in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
 - [ ] Verificare il supporto delle versioni di Kick Assembler target per istruzioni/modalità C128 (8502).
 
 #### 1.5 Documentazione, licenza e verifica finale
@@ -107,3 +107,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | Data | Fase / Attività | Stato | Note |
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | Analisi iniziale del repository e stesura valutazioni | Completata | Creato documento di riferimento |
+| 2026-12-19 | Fase 0 — Preparazione repository e baseline | Completata | Git già init (`ca8c655`), remote rinviato; test baseline verdi con Gradle 7.6.1/JDK 21 (CRLF su Spotless); versione impostata a `0.1.0`; URL Kick Assembler mantenuto su `c64lib/asm-ka` |
