@@ -1,25 +1,21 @@
-# Gradle Retro Assembler Plugin
+# Gradle Retro Assembler Plugin (Commodore 128)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) 
-[![CircleCI](https://circleci.com/gh/c64lib/gradle-retro-assembler-plugin/tree/master.svg?style=shield)](https://circleci.com/gh/c64lib/gradle-retro-assembler-plugin/tree/master)
-[![CircleCI](https://circleci.com/gh/c64lib/gradle-retro-assembler-plugin/tree/develop.svg?style=shield)](https://circleci.com/gh/c64lib/gradle-retro-assembler-plugin/tree/develop)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This is a plugin for [Gradle build tool](https://gradle.org/) that adds capability of building Assembly projects for MOS 65xx family of microprocessors.
+This is a Gradle plugin forked from [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) for building Assembly projects targeting the **Commodore 128** (MOS 8502 / 65xx family).
 
-Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) as the only ASM dialect.
+Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) as the ASM dialect and uses VICE `x128` as the default emulator executable.
 
-Retro Build Tool is published at: https://plugins.gradle.org/plugin/com.github.c64lib.retro-assembler.
+Plugin ID: `com.github.c128lib.retro-assembler`
 
-There is also a Linux-based docker image available: https://github.com/c64lib/c64libci. All functions of Retro Build Tool with work on this image. The image is designed to be used with CI environments (such as CircleCI).
+Kick Assembler is still downloaded from `https://github.com/c64lib/asm-ka/releases/download/{version}/KickAss.jar`.
 
-## User's Manual
+## Status
 
-A complete User's Manual is available at the following address:
+See [PORTING_C128.md](PORTING_C128.md) for the porting roadmap, compatibility notes, and progress log.
+
+## Upstream Documentation
+
+The original upstream documentation (c64lib) is available at:
 
 https://c64lib.github.io/gradle-retro-assembler-plugin/
-
-## Change log
-
-A change log together with the list of available versions can be seen at:
-
-https://c64lib.github.io/gradle-retro-assembler-plugin/#_change_log

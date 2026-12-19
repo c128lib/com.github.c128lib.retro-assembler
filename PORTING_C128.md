@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `com.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 0 completata, pronto per avviare la Fase 1 (MVP C128)
+- **Stato attuale**: Fase 1.1/1.2 (codice) e documentazione base completate; restano le verifiche runtime su `x128` e progetto C128 reale
 
 ---
 
@@ -39,20 +39,20 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 ### Fase 1 — MVP C128 (rebranding + `x128`)
 
 #### 1.1 Identità Gradle e coordinate
-- [ ] Aggiornare `group` in `build.gradle.kts` (`com.github.c64lib` → `com.github.c128lib`).
-- [ ] Aggiornare `group` in tutti i `build.gradle.kts` dei sotto-moduli (`com.github.c64lib.retro-assembler...` → `com.github.c128lib.retro-assembler...`).
+- [x] Aggiornare `group` in `build.gradle.kts` (`com.github.c64lib` → `com.github.c128lib`).
+- [x] Aggiornare `group` in tutti i `build.gradle.kts` dei sotto-moduli (`com.github.c64lib.retro-assembler...` → `com.github.c128lib.retro-assembler...`).
   - > **Attenzione**: in `infra/gradle/build.gradle.kts`, il task `copySubProjectClasses` filtra le dipendenze locali con `it.moduleGroup.startsWith(project.group.toString())`. Un `group` incoerente produce un JAR del plugin incompleto (`ClassNotFoundError` a runtime).
-- [ ] Aggiornare `infra/gradle/build.gradle.kts`:
+- [x] Aggiornare `infra/gradle/build.gradle.kts`:
   - `id = "com.github.c128lib.retro-assembler"`
   - `displayName` e `description` orientati al Commodore 128
   - `implementationClass = "com.github.c128lib.gradle.RetroAssemblerPlugin"`
-  - `pluginBundle`: `website`, `vcsUrl`, `tags` (es. sostituire/integrare `mos6510` con `mos8502`, `c128`, `vdc`)
-- [ ] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (e relative directory).
+  - `pluginBundle`: `website`, `vcsUrl`, `tags` (`mos8502`, `c128`, `vdc`)
+- [x] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (254 file `.kt` e 49 directory rinominate). Nota: `processors/spritepad` e relative importazioni usano il package preesistente `com.c64lib.rbt.processors.spritepad.*` (senza `.github.`), lasciato invariato per ora.
 
 #### 1.2 Emulatore VICE (`x128`)
-- [ ] In `shared/gradle/.../dsl/RetroAssemblerPluginExtension.kt`, cambiare il default:
-  - `var viceExecutable = "x64sc"` → `"x128"`
-- [ ] In `emulators/vice/.../RunTestOnViceAdapter.kt`, verificare su `x128` tutti i flag CLI attualmente emessi:
+- [x] In `shared/gradle/.../dsl/RetroAssemblerPluginExtension.kt`, cambiato il default `var viceExecutable = "x64sc"` → `"x128"`.
+- [x] In `emulators/vice/.../usecase/constants.kt`, cambiato `val defaultExecutable = "x64sc"` → `"x128"`.
+- [ ] In `emulators/vice/.../RunTestOnViceAdapter.kt`, verificare su `x128` tutti i flag CLI attualmente emessi (`x128` non è presente su `PATH` in questo ambiente):
   - `-warp`, `-verbose`, `-console`, `+confirmonexit`
   - `+drive8truedrive`, `-virtualdev8`, `+autostart-handle-tde`, `-fslongnames`, `+sound`
   - `-fs8`, `-autostart`, `-jamaction`, `-autostartprgmode`, `-moncommands`, `-chdir`
@@ -68,9 +68,9 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [ ] Verificare il supporto delle versioni di Kick Assembler target per istruzioni/modalità C128 (8502).
 
 #### 1.5 Documentazione, licenza e verifica finale
-- [ ] Verificare l'intestazione `LICENSE` e la compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))` in `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts`).
-- [ ] Aggiornare `README.md`, `CLAUDE.md`, `CHANGES.adoc` e `doc/`.
-- [ ] Eseguire `./gradlew build` e `./gradlew :infra:gradle:jar` verificando il contenuto del JAR generato.
+- [x] Intestazione `LICENSE` mantenuta invariata per compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))`).
+- [x] Aggiornati `README.md` e `CLAUDE.md` (restano `CHANGES.adoc` e `doc/` per le note storiche/manuale).
+- [x] Verificato `gradle-7.6.1 test :infra:gradle:jar --no-daemon` → **BUILD SUCCESSFUL** (150 task).
 - [ ] Testare il plugin su un progetto C128 consumatore reale (es. pubblicazione locale su `mavenLocal()`).
 
 ---
@@ -107,4 +107,5 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | Data | Fase / Attività | Stato | Note |
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | Analisi iniziale del repository e stesura valutazioni | Completata | Creato documento di riferimento |
-| 2026-12-19 | Fase 0 — Preparazione repository e baseline | Completata | Git già init (`ca8c655`), remote rinviato; test baseline verdi con Gradle 7.6.1/JDK 21 (CRLF su Spotless); versione impostata a `0.1.0`; URL Kick Assembler mantenuto su `c64lib/asm-ka` |
+| 2026-12-19 | Fase 0 — Preparazione repository e baseline | Completata | Git già init (`ca8c655`), remote rinviato; test baseline verdi con Gradle 7.6.1/JDK 21 (CRLF su Spotless); versione impostata a `0.1.0`; URL Kick Assembler mantenuto su `c64lib/asm-ka` (`6d98601`) |
+| 2026-12-19 | Fase 1 — MVP C128 (rebranding + `x128`) | Quasi completata (codice) | Aggiornati 37 `build.gradle.kts`, 254 `.kt`, 49 directory, default VICE `x128`, `README.md`, `CLAUDE.md`; `test :infra:gradle:jar` verde (150 task). Restano verifiche runtime su `x128`/`64spec` e test su progetto consumatore C128 |
