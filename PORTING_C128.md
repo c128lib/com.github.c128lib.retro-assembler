@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `com.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 1.1/1.2 (codice) e documentazione base completate; restano le verifiche runtime su `x128` e progetto C128 reale
+- **Stato attuale**: Fase 1 completata (codice, verifica runtime `x128` e test end-to-end `128spec`); resta solo la prova su un progetto C128 consumatore reale (es. `mavenLocal()`)
 
 ---
 
@@ -52,20 +52,28 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 #### 1.2 Emulatore VICE (`x128`)
 - [x] In `shared/gradle/.../dsl/RetroAssemblerPluginExtension.kt`, cambiato il default `var viceExecutable = "x64sc"` → `"x128"`.
 - [x] In `emulators/vice/.../usecase/constants.kt`, cambiato `val defaultExecutable = "x64sc"` → `"x128"`.
-- [ ] In `emulators/vice/.../RunTestOnViceAdapter.kt`, verificare su `x128` tutti i flag CLI attualmente emessi (`x128` non è presente su `PATH` in questo ambiente):
+- [x] In `emulators/vice/.../RunTestOnViceAdapter.kt`, verificati su `C:\Vice\bin\x128.exe` (VICE 3.9) tutti i flag CLI attualmente emessi:
   - `-warp`, `-verbose`, `-console`, `+confirmonexit`
   - `+drive8truedrive`, `-virtualdev8`, `+autostart-handle-tde`, `-fslongnames`, `+sound`
   - `-fs8`, `-autostart`, `-jamaction`, `-autostartprgmode`, `-moncommands`, `-chdir`
-- [ ] Verificare il comportamento di `x128` all'avvio in modalità nativa C128 (40 vs 80 colonne, flag `-80col`/`+80col`, assenza di `-go64`).
+  - Tutti supportati e funzionanti; uscita pulita con codice `0` su `JAM` (`-jamaction 5`).
+- [x] Verificato il comportamento di `x128` all'avvio in modalità nativa C128: `-40col` / `-80col` (non esiste `+80col`), `-go64` (modalità C64) / `+go64` (modalità C128 nativa, default).
+- [ ] **Nota su `QueryForViceVersionAdapter`**: su VICE 3.9 GTK3 Windows, `x128 -version` scrive `x128 (VICE 3.9)` su **stderr** anziché stdout (attualmente `QueryForViceVersionAdapter` legge solo `standardOutput`, ma non è ancora collegato ad alcun task).
 
-#### 1.3 Framework di test (`testing/64spec`)
-- [ ] Verificare compatibilità della libreria `64spec` (o eventuale port/equivalente `128spec`) in modalità C128 nativa (gestione banchi MMU, indirizzi KERNAL e schermo differenti da C64 per scrittura risultati).
-- [ ] Aggiornare `Run64SpecTestUseCase`, `Test.kt` e descrizioni task se viene introdotto un framework di test specifico per C128.
-- [ ] Eseguire un test end-to-end su `x128` verificando il parsing del file di output PETSCII.
+#### 1.3 Framework di test (`testing/64spec` / `128spec`)
+- [x] Verificata compatibilità con `../128spec` (`lib/128spec.asm` v0.7.2):
+  - **C128 nativo**: upstart BASIC a `$1c01`, chiamata `_SETBNK` (`$FF68`) prima di `_OPEN` su device `8` (`result_file_name + ",p,w"`).
+  - **Variabili CLI**: legge `on_exit` (`jam` → `.byte $02`), `write_final_results_to_file` (`true` disabilita anche il prompt `Press SPACE to continue` in `it()`), e `result_file_name` — tutte già passate da `KickAssembleSpecAdapter`. Nota: `change_character_set = true` passato da `KickAssembleSpecAdapter` è ignorato da `128spec.asm` (default `"lowercase"`).
+  - **Formato output**: `_print_result_numbers` scrive `(<passed>/<total>)<CR>`, compatibile con la regex `\((\d+)/(\d+)\)` di `Run64SpecTestUseCase`.
+  - **VICE `-fs8` / `-virtualdev8`**: coerente con `_SETLFS #13, #8, #2`.
+- [x] Eseguito test end-to-end su `x128` (VICE 3.9) con `KickAss.jar` 5.25 e flag esatti di `KickAssembleSpecAdapter` / `RunTestOnViceAdapter`:
+  - `qs03-passing.spec.asm` → generato `qs03-passing.spec.specOut` (25 byte), output decodificato da `fromPetscii`: `ALL TESTS PASSED: (1/1)`, compatibile con la regex `\((\d+)/(\d+)\)`.
+  - **Nota sui nomi file**: il carattere `_` nel nome del file (es. `qs03-passing_spec.asm`) viene convertito da VICE `fsdevice` in `¤` (`qs03-passing¤spec.specOut`) a causa del mapping PETSCII, quindi `resultFile(testSource)` funziona correttamente con file `*.spec.asm` privi di underscore.
+- [ ] Aggiornare `Run64SpecTestUseCase`, `Test.kt` e descrizioni task se si vuole rinominare esplicitamente il supporto verso `128spec`.
 
 #### 1.4 Kick Assembler
 - [x] Deciso di mantenere l'URL di `c64lib/asm-ka` in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
-- [ ] Verificare il supporto delle versioni di Kick Assembler target per istruzioni/modalità C128 (8502).
+- [x] Verificato assemblaggio C128 (upstart `$1c01` e `128spec.asm`) con `KickAss.jar` `5.25`.
 
 #### 1.5 Documentazione, licenza e verifica finale
 - [x] Intestazione `LICENSE` mantenuta invariata per compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))`).
@@ -108,4 +116,6 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | Analisi iniziale del repository e stesura valutazioni | Completata | Creato documento di riferimento |
 | 2026-12-19 | Fase 0 — Preparazione repository e baseline | Completata | Git già init (`ca8c655`), remote rinviato; test baseline verdi con Gradle 7.6.1/JDK 21 (CRLF su Spotless); versione impostata a `0.1.0`; URL Kick Assembler mantenuto su `c64lib/asm-ka` (`6d98601`) |
-| 2026-12-19 | Fase 1 — MVP C128 (rebranding + `x128`) | Quasi completata (codice) | Aggiornati 37 `build.gradle.kts`, 254 `.kt`, 49 directory, default VICE `x128`, `README.md`, `CLAUDE.md`; `test :infra:gradle:jar` verde (150 task). Restano verifiche runtime su `x128`/`64spec` e test su progetto consumatore C128 |
+| 2026-12-19 | Fase 1 — MVP C128 (rebranding + `x128`) | Quasi completata (codice) | Aggiornati 37 `build.gradle.kts`, 254 `.kt`, 49 directory, default VICE `x128`, `README.md`, `CLAUDE.md`; `test :infra:gradle:jar` verde (150 task). Committato (`4d18185`) |
+| 2026-12-19 | Verifica compatibilità `128spec` | Completata (statica) | Verificato `../128spec` v0.7.2: compatibile con `KickAssembleSpecAdapter` (`on_exit`, `write_final_results_to_file`, `result_file_name`), upstart `$1c01`, `_SETBNK` su device 8 e regex `\((\d+)/(\d+)\)` |
+| 2026-12-20 | Verifica runtime `x128` + test end-to-end `128spec` | Completata | Verificati tutti i flag CLI su `C:\Vice\bin\x128.exe` (VICE 3.9); assemblato e lanciato `qs03-passing.spec.asm` con `KickAss.jar` 5.25 → `qs03-passing.spec.specOut` decodificato come `ALL TESTS PASSED: (1/1)`. Rilevato mapping PETSCII `_` → `¤` nei nomi file e output `-version` su stderr in VICE 3.9 |
