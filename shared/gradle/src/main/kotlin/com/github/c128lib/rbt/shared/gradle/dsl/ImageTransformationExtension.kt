@@ -36,6 +36,8 @@ constructor(protected val objectFactory: ObjectFactory) {
 
   var bitmapWriter: ImageWriterExtension? = null
 
+  var vdcCharsetWriter: ImageWriterExtension? = null
+
   var cut: ImageCutExtension? = null
 
   var split: ImageSplitExtension? = null
@@ -52,6 +54,10 @@ constructor(protected val objectFactory: ObjectFactory) {
 
   fun bitmap(action: Action<ImageWriterExtension>) {
     bitmapWriter = execute(bitmapWriter, action, ImageWriterExtension::class.java)
+  }
+
+  fun vdcCharset(action: Action<ImageWriterExtension>) {
+    vdcCharsetWriter = execute(vdcCharsetWriter, action, ImageWriterExtension::class.java)
   }
 
   fun cut(action: Action<ImageCutExtension>) {

@@ -32,23 +32,28 @@ import java.io.FileOutputStream
 import normalize
 import org.gradle.api.Project
 
-class C64CharsetWriter(private val project: Project) : WriteCharsetPort {
+/**
+ * Writes an 8x8 hires charset using the Commodore 128 VDC 16-byte-per-character layout (8 glyph
+ * bitmap bytes followed by 8 zero padding bytes).
+ */
+class VdcCharsetWriter(private val project: Project) : WriteCharsetPort {
 
   override fun write(image: Image, toFile: File, useBuildDir: Boolean) {
     require(image.width % 8 == 0) {
-      "Image width must be a multiple of 8 for Commodore 64 hires charset"
+      "Image width must be a multiple of 8 for Commodore 128 VDC hires charset"
     }
     require(image.height % 8 == 0) {
-      "Image height must be a multiple of 8 for Commodore 64 hires charset"
+      "Image height must be a multiple of 8 for Commodore 128 VDC hires charset"
     }
 
     val numBlocksX = image.width / 8
     val numBlocksY = image.height / 8
-    val dataSize = numBlocksX * numBlocksY * 8
-    val charsetData = ByteArray(dataSize)
+    val bytesPerChar = 16
+    val charsetData = ByteArray(numBlocksX * numBlocksY * bytesPerChar)
 
     for (blockY in 0 until numBlocksY) {
       for (blockX in 0 until numBlocksX) {
+        val baseIndex = (blockY * numBlocksX + blockX) * bytesPerChar
         for (y in 0 until 8) {
           val yOffset = blockY * 8
           val xOffset = blockX * 8
@@ -63,7 +68,7 @@ class C64CharsetWriter(private val project: Project) : WriteCharsetPort {
                   (pixelValue(image[xOffset + 6, yOffset + y]) shl 1) or
                   pixelValue(image[xOffset + 7, yOffset + y])
 
-          charsetData[blockY * numBlocksX * 8 + blockX * 8 + y] = byte.toByte()
+          charsetData[baseIndex + y] = byte.toByte()
         }
       }
     }

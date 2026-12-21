@@ -179,6 +179,19 @@ open class ProcessImage : DefaultTask() {
         )
       }
     }
+
+    extension.vdcCharsetWriter?.let {
+      postImages.forEachIndexed { i, image ->
+        writeImageUseCase.apply(
+            WriteImageCommand(
+                image,
+                WriteMethod.VDC_CHARSET,
+                toIndexedName(it.getOutput().get(), i, images),
+                useBuildDir,
+            ),
+        )
+      }
+    }
   }
 
   private fun toIndexedName(file: File, index: Int, array: Array<Image>): File =

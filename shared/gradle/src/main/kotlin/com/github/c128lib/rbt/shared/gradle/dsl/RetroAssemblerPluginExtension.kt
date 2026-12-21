@@ -30,6 +30,7 @@ import com.github.c128lib.rbt.shared.domain.DependencyType
 import com.github.c128lib.rbt.shared.domain.DependencyVersion
 import com.github.c128lib.rbt.shared.domain.OutputFormat
 import com.github.c128lib.retroassembler.domain.AssemblerType
+import org.gradle.api.Action
 
 const val EXTENSION_DSL_NAME = "retroProject"
 
@@ -50,6 +51,7 @@ open class RetroAssemblerPluginExtension {
   var viceExecutable = "x128"
   var viceHeadless = true
   var viceAutostartPrgMode = AutostartPrgMode.VIRTUAL_FS
+  val x128 = X128Extension()
   var specDirs = arrayOf("spec")
   var specIncludes: Array<String> = arrayOf("**/*.spec.asm")
   var values: Map<String, String> = mapOf()
@@ -63,5 +65,9 @@ open class RetroAssemblerPluginExtension {
   fun libFromGitHub(name: String, version: String) {
     _dependencies.add(
         Dependency(type = DependencyType.GitHub, name = name, version = DependencyVersion(version)))
+  }
+
+  fun x128(action: Action<X128Extension>) {
+    action.execute(x128)
   }
 }

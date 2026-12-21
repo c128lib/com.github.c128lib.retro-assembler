@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `com.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 1 completata (codice, verifica runtime `x128`, test end-to-end `128spec` e test su progetto C128 consumatore reale da `mavenLocal()`)
+- **Stato attuale**: Fase 1 completata e Fase 2 implementata (DSL `x128`, fix `QueryForViceVersionAdapter`, rinomina writer VIC-II, `VdcCharsetWriter` 16-byte stride, descrizione task `128spec`)
 
 ---
 
@@ -58,7 +58,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
   - `-fs8`, `-autostart`, `-jamaction`, `-autostartprgmode`, `-moncommands`, `-chdir`
   - Tutti supportati e funzionanti; uscita pulita con codice `0` su `JAM` (`-jamaction 5`).
 - [x] Verificato il comportamento di `x128` all'avvio in modalità nativa C128: `-40col` / `-80col` (non esiste `+80col`), `-go64` (modalità C64) / `+go64` (modalità C128 nativa, default).
-- [ ] **Nota su `QueryForViceVersionAdapter`**: su VICE 3.9 GTK3 Windows, `x128 -version` scrive `x128 (VICE 3.9)` su **stderr** anziché stdout (attualmente `QueryForViceVersionAdapter` legge solo `standardOutput`, ma non è ancora collegato ad alcun task).
+- [x] Fix `QueryForViceVersionAdapter`: legge sia `standardOutput` sia `errorOutput` (per `x128 -version` su VICE 3.9 Windows) e corretta la regex per supportare versioni `X.Y` oltre a `X.Y.Z`. Aggiunto `QueryForViceVersionAdapterTest`.
 
 #### 1.3 Framework di test (`testing/64spec` / `128spec`)
 - [x] Verificata compatibilità con `../128spec` (`lib/128spec.asm` v0.7.2):
@@ -69,7 +69,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [x] Eseguito test end-to-end su `x128` (VICE 3.9) con `KickAss.jar` 5.25 e flag esatti di `KickAssembleSpecAdapter` / `RunTestOnViceAdapter`:
   - `qs03-passing.spec.asm` → generato `qs03-passing.spec.specOut` (25 byte), output decodificato da `fromPetscii`: `ALL TESTS PASSED: (1/1)`, compatibile con la regex `\((\d+)/(\d+)\)`.
   - **Nota sui nomi file**: il carattere `_` nel nome del file (es. `qs03-passing_spec.asm`) viene convertito da VICE `fsdevice` in `¤` (`qs03-passing¤spec.specOut`) a causa del mapping PETSCII, quindi `resultFile(testSource)` funziona correttamente con file `*.spec.asm` privi di underscore.
-- [ ] Aggiornare `Run64SpecTestUseCase`, `Test.kt` e descrizioni task se si vuole rinominare esplicitamente il supporto verso `128spec`.
+- [x] Aggiornata la descrizione del task `Test.kt` verso `128spec` (`"Run tests written with 128spec (compatible with 64spec)"`). Package/modulo `testing/64spec` e classe `Run64SpecTestUseCase` mantenuti invariati per evitare churn strutturale.
 
 #### 1.4 Kick Assembler
 - [x] Deciso di mantenere l'URL di `c64lib/asm-ka` in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
@@ -85,9 +85,9 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 
 ### Fase 2 — Evoluzioni specifiche Commodore 128 (post-MVP)
 
-- [ ] **DSL dedicata a `x128`**: esporre opzioni per modalità video iniziale (40/80 colonne), configurazione RAM/banchi e parametri specifici C128.
-- [ ] **Supporto asset VDC (80 colonne)**: estendere `processors/image` con writer dedicati per charset/grafica/attributi VDC (oltre ai writer VIC-II esistenti).
-- [ ] **Rinomina semantica writer VIC-II**: opzionalmente rinominare `C64CharsetWriter` / `C64SpriteWriter` in nomi neutri o VIC-II-specifici (`Vic2CharsetWriter`, `Vic2SpriteWriter`).
+- [x] **DSL dedicata a `x128`**: aggiunto blocco `x128 { ... }` in `RetroAssemblerPluginExtension` (`X128Extension`) ed enum `X128Columns`, `VdcMemorySize`, `VideoStandard` in `shared/domain`: `columns` (`-40col`/`-80col`), `go64` (`-go64`/`+go64`), `fullRamBanks` (`-c128fullbanks`/`+c128fullbanks`), `vdcMemory` (`-VDC16KB`/`-VDC64KB`), `videoStandard` (`-pal`/`-ntsc`), `model` (`-model`), `extraArgs`. Aggiunto `RunTestOnViceAdapterTest`.
+- [x] **Supporto asset VDC (80 colonne)**: aggiunto `VdcCharsetWriter` (layout VDC 16 byte per cella: 8 byte bitmap + 8 byte padding), `WriteMethod.VDC_CHARSET`, DSL `vdcCharset { output = ... }` in `ImageTransformationExtension` e wiring in `ProcessImage` / `RetroAssemblerPlugin`. Aggiunto `VdcCharsetWriterTest`.
+- [x] **Rinomina semantica writer VIC-II**: rinominati `C64CharsetWriter` → `Vic2CharsetWriter` e `C64SpriteWriter` → `Vic2SpriteWriter` (con relativi test e messaggi di errore VIC-II).
 - [ ] **Supporto multi-CPU / assembler aggiuntivi**: valutare se aggiungere un modulo `compilers/<z80>` sfruttando l'architettura esagonale.
 
 ---
@@ -120,3 +120,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-19 | Verifica compatibilità `128spec` | Completata (statica) | Verificato `../128spec` v0.7.2: compatibile con `KickAssembleSpecAdapter` (`on_exit`, `write_final_results_to_file`, `result_file_name`), upstart `$1c01`, `_SETBNK` su device 8 e regex `\((\d+)/(\d+)\)` |
 | 2026-12-20 | Verifica runtime `x128` + test end-to-end `128spec` | Completata | Verificati tutti i flag CLI su `C:\Vice\bin\x128.exe` (VICE 3.9); assemblato e lanciato `qs03-passing.spec.asm` con `KickAss.jar` 5.25 → `qs03-passing.spec.specOut` decodificato come `ALL TESTS PASSED: (1/1)`. Rilevato mapping PETSCII `_` → `¤` nei nomi file e output `-version` su stderr in VICE 3.9 |
 | 2026-12-21 | Pubblicazione `mavenLocal()` e test su progetto consumatore C128 | Completata | Eseguito `:infra:gradle:publishToMavenLocal` (0.1.0, Gradle 7.6.1/JDK 21). Creato progetto consumatore temporaneo Groovy su Gradle 8.5/JDK 21 con `id "com.github.c128lib.retro-assembler" version "0.1.0"` senza override di `viceExecutable`: task `asm` (`hello.prg`) e `test` (`passing.spec.asm` su `x128`) completati con `ALL TESTS PASSED: (1/1)` e `BUILD SUCCESSFUL` |
+| 2026-12-21 | Fase 2 — DSL `x128`, VDC charset, rename VIC-II e fix residui Fase 1 | Completata | Aggiunti `X128Options.kt`, `X128Extension.kt`, wiring in `RunTestOnViceAdapter`, fix stderr/regex in `QueryForViceVersionAdapter`, rinomina `Vic2CharsetWriter`/`Vic2SpriteWriter`, nuovo `VdcCharsetWriter` (16 byte/cella) + DSL `vdcCharset`, descrizione task `128spec`; `:infra:gradle:clean test :infra:gradle:jar` verde (151 task) |

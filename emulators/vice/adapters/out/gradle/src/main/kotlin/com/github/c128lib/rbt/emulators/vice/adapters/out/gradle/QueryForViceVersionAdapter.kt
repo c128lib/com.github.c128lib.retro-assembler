@@ -30,13 +30,33 @@ import com.github.c128lib.rbt.shared.domain.SemVer
 import java.io.ByteArrayOutputStream
 import org.gradle.api.Project
 
+internal fun parseViceVersion(output: String): SemVer {
+  val pattern = ".*VICE ([0-9]+\\.[0-9]+(?:\\.[0-9]+)?).*"
+  val regex = Regex(pattern)
+  val match = regex.find(output)
+  return if (match != null) {
+    val parts = match.groupValues[1].split(".")
+    val patch =
+        if (parts.size >= 3) {
+          parts[2].toInt()
+        } else {
+          0
+        }
+    SemVer(parts[0].toInt(), parts[1].toInt(), patch)
+  } else {
+    throw ViceException("Cannot determine Vice version from \"$output\"")
+  }
+}
+
 class QueryForViceVersionAdapter(private val project: Project) : QueryForViceVersionPort {
   override fun queryForVersion(executable: String): SemVer {
-    val outputCapture = ByteArrayOutputStream()
+    val stdoutCapture = ByteArrayOutputStream()
+    val stderrCapture = ByteArrayOutputStream()
     val result =
         project.exec {
           it.commandLine = listOf(executable, "-version")
-          it.standardOutput = outputCapture
+          it.standardOutput = stdoutCapture
+          it.errorOutput = stderrCapture
         }
     when (result.exitValue) {
       255 -> throw ViceException("Unsupported version of $executable.")
@@ -44,24 +64,9 @@ class QueryForViceVersionAdapter(private val project: Project) : QueryForViceVer
       else ->
           throw ViceException("Error when running $executable, return code: ${result.exitValue}.")
     }
-    return parse(outputCapture.toString())
-  }
-
-  private fun parse(output: String): SemVer {
-    val pattern = ".*VICE ([0-9]+.[0-9]+.[0-9]*).*"
-    val regex = Regex(pattern)
-    val match = regex.find(output)
-    return if (match != null) {
-      val parts = match.groupValues[1].split(".")
-      val patch =
-          if (parts.size >= 3) {
-            parts[2].toInt()
-          } else {
-            0
-          }
-      SemVer(parts[0].toInt(), parts[1].toInt(), patch)
-    } else {
-      throw ViceException("Cannot determine Vice version from \"$output\"")
-    }
+    val stdoutText = stdoutCapture.toString().trim()
+    val stderrText = stderrCapture.toString().trim()
+    val combined = listOf(stdoutText, stderrText).filter { it.isNotEmpty() }.joinToString("\n")
+    return parseViceVersion(combined)
   }
 }

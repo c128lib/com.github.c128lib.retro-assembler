@@ -31,7 +31,8 @@ import java.io.File
 
 enum class WriteMethod {
   SPRITE,
-  BITMAP
+  BITMAP,
+  VDC_CHARSET
 }
 
 data class WriteImageCommand(
@@ -43,7 +44,8 @@ data class WriteImageCommand(
 
 class WriteImageUseCase(
     private val writeSpritePort: WriteSpritePort,
-    private val writeCharsetPort: WriteCharsetPort
+    private val writeCharsetPort: WriteCharsetPort,
+    private val writeVdcCharsetPort: WriteCharsetPort
 ) {
   fun apply(command: WriteImageCommand) =
       when (command.method) {
@@ -51,5 +53,7 @@ class WriteImageUseCase(
             writeSpritePort.write(command.image, command.output, command.useBuildDir)
         WriteMethod.BITMAP ->
             writeCharsetPort.write(command.image, command.output, command.useBuildDir)
+        WriteMethod.VDC_CHARSET ->
+            writeVdcCharsetPort.write(command.image, command.output, command.useBuildDir)
       }
 }

@@ -33,12 +33,11 @@ import java.nio.file.Files
 import org.gradle.api.Project
 import org.mockito.Mockito
 
-class C64CharsetWriterTest :
+class VdcCharsetWriterTest :
     BehaviorSpec({
       fun createTestImage(): Image {
         val image = Image(16, 16)
 
-        // Draw some example pixels
         image[0, 0] = Color(255, 255, 255, 255)
         image[7, 0] = Color(255, 255, 255, 255)
         image[15, 7] = Color(255, 255, 255, 255)
@@ -47,28 +46,31 @@ class C64CharsetWriterTest :
         return image
       }
 
-      fun readCharsetData(file: File): ByteArray {
-        return Files.readAllBytes(file.toPath())
-      }
-
-      Given("a C64CharsetWriter instance") {
+      Given("a VdcCharsetWriter instance") {
         val project = Mockito.mock(Project::class.java)
-        val writer = C64CharsetWriter(project)
+        val writer = VdcCharsetWriter(project)
 
-        When("writing a valid image to a file") {
+        When("writing a valid 16x16 image to a file") {
           val image = createTestImage()
-          val outputFile = File.createTempFile("charset_", ".bin")
+          val outputFile = File.createTempFile("vdc_charset_", ".bin")
           outputFile.deleteOnExit()
 
           writer.write(image, outputFile, false)
 
-          Then("the resulting file should have the correct size and data") {
-            val charsetData = readCharsetData(outputFile)
+          Then("it should write 4 chars with 16-byte VDC cell stride and zero padding") {
+            val data = Files.readAllBytes(outputFile.toPath())
 
-            charsetData.size shouldBe 32
-            charsetData[0] shouldBe 0b10000001.toByte()
-            charsetData[15] shouldBe 0b00000001.toByte()
-            charsetData[31] shouldBe 0b00000001.toByte()
+            data.size shouldBe 64
+            // Char 0 (top-left)
+            data[0] shouldBe 0b10000001.toByte()
+            data[8] shouldBe 0
+            data[15] shouldBe 0
+            // Char 1 (top-right): pixel (15, 7) -> row 7 of char 1 -> index 16 + 7 = 23
+            data[23] shouldBe 0b00000001.toByte()
+            data[24] shouldBe 0
+            // Char 3 (bottom-right): pixel (15, 15) -> row 7 of char 3 -> index 48 + 7 = 55
+            data[55] shouldBe 0b00000001.toByte()
+            data[63] shouldBe 0
           }
         }
       }

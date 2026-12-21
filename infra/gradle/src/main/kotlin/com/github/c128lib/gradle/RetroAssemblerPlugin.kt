@@ -56,8 +56,9 @@ import com.github.c128lib.rbt.processors.goattracker.adapters.`in`.gradle.Goattr
 import com.github.c128lib.rbt.processors.goattracker.adapters.out.gradle.ExecuteGt2RelocAdapter
 import com.github.c128lib.rbt.processors.goattracker.usecase.PackSongUseCase
 import com.github.c128lib.rbt.processors.image.adapters.`in`.gradle.ProcessImage
-import com.github.c128lib.rbt.processors.image.adapters.out.file.C64CharsetWriter
-import com.github.c128lib.rbt.processors.image.adapters.out.file.C64SpriteWriter
+import com.github.c128lib.rbt.processors.image.adapters.out.file.VdcCharsetWriter
+import com.github.c128lib.rbt.processors.image.adapters.out.file.Vic2CharsetWriter
+import com.github.c128lib.rbt.processors.image.adapters.out.file.Vic2SpriteWriter
 import com.github.c128lib.rbt.processors.image.adapters.out.png.ReadPngImageAdapter
 import com.github.c128lib.rbt.processors.image.usecase.CutImageUseCase
 import com.github.c128lib.rbt.processors.image.usecase.ExtendImageUseCase
@@ -145,7 +146,10 @@ class RetroAssemblerPlugin : Plugin<Project> {
             task.preprocessingExtension = preprocessExtension
             task.readSourceImageUseCase = ReadSourceImageUseCase(ReadPngImageAdapter())
             task.writeImageUseCase =
-                WriteImageUseCase(C64SpriteWriter(project), C64CharsetWriter(project))
+                WriteImageUseCase(
+                    Vic2SpriteWriter(project),
+                    Vic2CharsetWriter(project),
+                    VdcCharsetWriter(project))
             task.cutImageUseCase = CutImageUseCase()
             task.extendImageUseCase = ExtendImageUseCase()
             task.splitImageUseCase = SplitImageUseCase()

@@ -25,42 +25,51 @@ SOFTWARE.
 package com.github.c128lib.rbt.processors.image.adapters.out.file
 
 import com.github.c128lib.rbt.processors.image.domain.Image
-import com.github.c128lib.rbt.processors.image.usecase.port.WriteSpritePort
 import com.github.c128lib.rbt.shared.domain.Color
+import io.kotest.core.spec.style.BehaviorSpec
+import io.kotest.matchers.shouldBe
 import java.io.File
-import java.io.FileOutputStream
-import normalize
+import java.nio.file.Files
 import org.gradle.api.Project
+import org.mockito.Mockito
 
-class C64SpriteWriter(
-    private val project: Project,
-) : WriteSpritePort {
-  override fun write(image: Image, toFile: File, useBuildDir: Boolean) {
-    require(image.width == 24) { "Sprite width must be 24 pixels for Commodore 64 hires sprites" }
-    require(image.height == 21) { "Sprite height must be 21 pixels for Commodore 64 hires sprites" }
+class Vic2SpriteWriterTest :
+    BehaviorSpec({
+      fun createTestImage(): Image {
+        val image = Image(24, 21)
 
-    val spriteData = ByteArray(64)
+        // Draw some example pixels
+        image[0, 0] = Color(255, 255, 255, 255)
+        image[7, 0] = Color(255, 255, 255, 255)
+        image[10, 20] = Color(255, 255, 255, 255)
 
-    for (y in 0 until 21) {
-      for (x in 0 until 24 step 8) {
-        val byte =
-            (pixelValue(image[x, y]) shl 7) or
-                (pixelValue(image[x + 1, y]) shl 6) or
-                (pixelValue(image[x + 2, y]) shl 5) or
-                (pixelValue(image[x + 3, y]) shl 4) or
-                (pixelValue(image[x + 4, y]) shl 3) or
-                (pixelValue(image[x + 5, y]) shl 2) or
-                (pixelValue(image[x + 6, y]) shl 1) or
-                pixelValue(image[x + 7, y])
-
-        spriteData[y * 3 + x / 8] = byte.toByte()
+        return image
       }
-    }
 
-    FileOutputStream(normalize(project, toFile, useBuildDir)).use { it.write(spriteData) }
-  }
+      fun readSpriteData(file: File): ByteArray {
+        return Files.readAllBytes(file.toPath())
+      }
 
-  private fun pixelValue(color: Color): Int {
-    return if (color != Color(0, 0, 0, 255)) 1 else 0
-  }
-}
+      Given("a Vic2SpriteWriter instance") {
+        val project = Mockito.mock(Project::class.java)
+        val writer = Vic2SpriteWriter(project)
+
+        When("writing a valid image to a file") {
+          val image = createTestImage()
+          val outputFile = File.createTempFile("sprite_", ".bin")
+          outputFile.deleteOnExit()
+
+          writer.write(image, outputFile, false)
+
+          Then("the resulting file should have the correct size and data") {
+            val spriteData = readSpriteData(outputFile)
+
+            spriteData.size shouldBe 64
+            spriteData[0] shouldBe 0b10000001.toByte()
+            spriteData[61] shouldBe 0b00100000.toByte()
+            spriteData[62] shouldBe 0
+            spriteData[63] shouldBe 0
+          }
+        }
+      }
+    })
