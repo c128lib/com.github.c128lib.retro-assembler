@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `com.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 1 completata (codice, verifica runtime `x128` e test end-to-end `128spec`); resta solo la prova su un progetto C128 consumatore reale (es. `mavenLocal()`)
+- **Stato attuale**: Fase 1 completata (codice, verifica runtime `x128`, test end-to-end `128spec` e test su progetto C128 consumatore reale da `mavenLocal()`)
 
 ---
 
@@ -79,7 +79,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [x] Intestazione `LICENSE` mantenuta invariata per compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))`).
 - [x] Aggiornati `README.md` e `CLAUDE.md` (restano `CHANGES.adoc` e `doc/` per le note storiche/manuale).
 - [x] Verificato `gradle-7.6.1 test :infra:gradle:jar --no-daemon` → **BUILD SUCCESSFUL** (150 task).
-- [ ] Testare il plugin su un progetto C128 consumatore reale (es. pubblicazione locale su `mavenLocal()`).
+- [x] Testare il plugin su un progetto C128 consumatore reale (pubblicazione locale su `mavenLocal()` con `:infra:gradle:publishToMavenLocal` → risolto e verificato su Gradle 8.5 / JDK 21 con `asm` + `test` e default `viceExecutable = "x128"`: `ALL TESTS PASSED: (1/1)`, `Overall test report (1/1) Success`, `BUILD SUCCESSFUL`). Nota: su JDK 21 il progetto consumatore richiede script Kotlin (`.gradle.kts`) con Gradle 7.6.1 oppure Gradle 8.5 per script Groovy (`.gradle`).
 
 ---
 
@@ -119,3 +119,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-19 | Fase 1 — MVP C128 (rebranding + `x128`) | Quasi completata (codice) | Aggiornati 37 `build.gradle.kts`, 254 `.kt`, 49 directory, default VICE `x128`, `README.md`, `CLAUDE.md`; `test :infra:gradle:jar` verde (150 task). Committato (`4d18185`) |
 | 2026-12-19 | Verifica compatibilità `128spec` | Completata (statica) | Verificato `../128spec` v0.7.2: compatibile con `KickAssembleSpecAdapter` (`on_exit`, `write_final_results_to_file`, `result_file_name`), upstart `$1c01`, `_SETBNK` su device 8 e regex `\((\d+)/(\d+)\)` |
 | 2026-12-20 | Verifica runtime `x128` + test end-to-end `128spec` | Completata | Verificati tutti i flag CLI su `C:\Vice\bin\x128.exe` (VICE 3.9); assemblato e lanciato `qs03-passing.spec.asm` con `KickAss.jar` 5.25 → `qs03-passing.spec.specOut` decodificato come `ALL TESTS PASSED: (1/1)`. Rilevato mapping PETSCII `_` → `¤` nei nomi file e output `-version` su stderr in VICE 3.9 |
+| 2026-12-21 | Pubblicazione `mavenLocal()` e test su progetto consumatore C128 | Completata | Eseguito `:infra:gradle:publishToMavenLocal` (0.1.0, Gradle 7.6.1/JDK 21). Creato progetto consumatore temporaneo Groovy su Gradle 8.5/JDK 21 con `id "com.github.c128lib.retro-assembler" version "0.1.0"` senza override di `viceExecutable`: task `asm` (`hello.prg`) e `test` (`passing.spec.asm` su `x128`) completati con `ALL TESTS PASSED: (1/1)` e `BUILD SUCCESSFUL` |
