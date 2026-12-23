@@ -13,7 +13,7 @@ plugins {
     id("com.gradle.plugin-publish") version "1.2.1"
 }
 
-group = "com.github.c128lib.retro-assembler"
+group = "io.github.c128lib.retro-assembler"
 
 configurations {
   // Create a new configuration that extends from 'implementation'
@@ -58,7 +58,7 @@ gradlePlugin {
     vcsUrl.set("https://github.com/c128lib/com.github.c128lib.retro-assembler")
     plugins {
         create("simplePlugin") {
-            id = "com.github.c128lib.retro-assembler"
+            id = "io.github.c128lib.retro-assembler"
             displayName = "Retro Assembler Plugin (Commodore 128)"
             description =
                 "Embeds various 65xx/8502 assemblers and provides basic functionality to have builds for your beloved C128"

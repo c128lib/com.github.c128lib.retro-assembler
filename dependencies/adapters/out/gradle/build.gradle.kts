@@ -2,7 +2,7 @@ plugins {
   id("rbt.adapter.outbound.gradle")
 }
 
-group = "com.github.c128lib.retro-assembler.dependencies.out"
+group = "io.github.c128lib.retro-assembler.dependencies.out"
 
 dependencies {
   implementation(project(":dependencies"))

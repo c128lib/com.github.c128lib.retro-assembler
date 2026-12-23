@@ -10,7 +10,7 @@ plugins {
 
 allprojects {
 
-    group = "com.github.c128lib"
+    group = "io.github.c128lib"
     version = "0.1.0"
 
     if (project.hasProperty(tagPropertyName)) {

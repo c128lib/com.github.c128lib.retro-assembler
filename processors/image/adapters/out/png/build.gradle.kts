@@ -4,7 +4,7 @@ plugins {
 
 val pngjVersion: String by project
 
-group = "com.github.c128lib.retro-assembler.processors.image"
+group = "io.github.c128lib.retro-assembler.processors.image"
 
 dependencies {
     implementation(project(":processors:image"))

@@ -2,7 +2,7 @@ plugins {
   id("rbt.adapter.outbound.gradle")
 }
 
-group = "com.github.c128lib.retro-assembler.flows.out"
+group = "io.github.c128lib.retro-assembler.flows.out"
 
 dependencies {
   implementation(project(":flows"))

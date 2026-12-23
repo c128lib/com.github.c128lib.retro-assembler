@@ -6,7 +6,7 @@ This is a Gradle plugin forked from [c64lib/gradle-retro-assembler-plugin](https
 
 Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) as the ASM dialect and uses VICE `x128` as the default emulator executable.
 
-Plugin ID: `com.github.c128lib.retro-assembler`
+Plugin ID: `io.github.c128lib.retro-assembler`
 
 Kick Assembler is still downloaded from `https://github.com/c64lib/asm-ka/releases/download/{version}/KickAss.jar`.
 

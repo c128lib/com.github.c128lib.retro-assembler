@@ -3,7 +3,7 @@
 Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) verso una versione dedicata al **Commodore 128** (`com.github.c128lib.retro-assembler`).
 
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
-- **Plugin target**: `com.github.c128lib.retro-assembler`
+- **Plugin target**: `io.github.c128lib.retro-assembler` (ex `com.github.c128lib.retro-assembler`)
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
 - **Stato attuale**: Fase 1 completata e Fase 2 implementata (DSL `x128`, fix `QueryForViceVersionAdapter`, rinomina writer VIC-II, `VdcCharsetWriter` 16-byte stride, descrizione task `128spec`)
 
@@ -39,14 +39,14 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 ### Fase 1 — MVP C128 (rebranding + `x128`)
 
 #### 1.1 Identità Gradle e coordinate
-- [x] Aggiornare `group` in `build.gradle.kts` (`com.github.c64lib` → `com.github.c128lib`).
-- [x] Aggiornare `group` in tutti i `build.gradle.kts` dei sotto-moduli (`com.github.c64lib.retro-assembler...` → `com.github.c128lib.retro-assembler...`).
+- [x] Aggiornare `group` in `build.gradle.kts` (`com.github.c64lib` → `io.github.c128lib`, richiesto dal Gradle Plugin Portal).
+- [x] Aggiornare `group` in tutti i `build.gradle.kts` dei sotto-moduli (`com.github.c64lib.retro-assembler...` → `io.github.c128lib.retro-assembler...`).
   - > **Attenzione**: in `infra/gradle/build.gradle.kts`, il task `copySubProjectClasses` filtra le dipendenze locali con `it.moduleGroup.startsWith(project.group.toString())`. Un `group` incoerente produce un JAR del plugin incompleto (`ClassNotFoundError` a runtime).
 - [x] Aggiornare `infra/gradle/build.gradle.kts`:
-  - `id = "com.github.c128lib.retro-assembler"`
+  - `id = "io.github.c128lib.retro-assembler"`
   - `displayName` e `description` orientati al Commodore 128
   - `implementationClass = "com.github.c128lib.gradle.RetroAssemblerPlugin"`
-  - `pluginBundle`: `website`, `vcsUrl`, `tags` (`mos8502`, `c128`, `vdc`)
+  - `website`, `vcsUrl` (`c128lib/com.github.c128lib.retro-assembler`), `tags` (`mos8502`, `c128`, `vdc`)
 - [x] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (254 file `.kt` e 49 directory rinominate). Successivamente riallineato anche `processors/spritepad` (`com.c64lib.*` → `com.c128lib.*`).
 
 #### 1.2 Emulatore VICE (`x128`)
@@ -125,3 +125,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-23 | Aggiornamento stack di build | Completata | `com.gradle.plugin-publish` `0.14.0` → `1.2.1` (migrazione `pluginBundle {}` → `gradlePlugin {}`), Kotlin allineato a `1.7.10`, Java target `11` confermato; `test :infra:gradle:jar` verde (150 task) |
 | 2026-12-23 | Pulizia residui rebranding (punto 3) | Completata | Riallineati package/import `processors/spritepad` (`com.c64lib` → `com.c128lib`), rinominato modulo `testing/64spec` → `testing/128spec` (`a128spec`, `Run128SpecTestUseCase`), aggiunto `CpuType.MOS8502` e aggiornati `ImageTask.kt`/`FlowDsl.kt`, aggiunti `*.kt`/`*.kts text eol=lf` in `.gitattributes`; `test :infra:gradle:jar` verde (150 task) |
 | 2026-12-23 | Aggiornamento documentazione (punto 2) | Completata | Aggiornati `CHANGES.adoc` (nuova sezione `0.1.0`), `CLAUDE.md`, `doc/concept/_04_requirements.adoc` e `doc/index.adoc` (`x128`, `128spec`, DSL `x128 { ... }`, `c128lib`) |
+| 2026-12-23 | CI GitHub Actions e invio al Plugin Portal | Completata | Sostituito `.travis.yml` con `.github/workflows/ci.yml` (JDK 11/17/21) e `publish.yml`; migrati `group` e plugin `id` da `com.github.c128lib` a `io.github.c128lib` (policy Gradle Plugin Portal); eseguito `:infra:gradle:publishPlugins` (`0.1.0` inviato per approvazione) |

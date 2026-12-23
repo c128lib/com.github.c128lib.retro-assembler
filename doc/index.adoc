@@ -101,7 +101,7 @@ Fill it with following content:
 [source,groovy,subs="attributes"]
 ----
 plugins {
-    id "com.github.c128lib.retro-assembler" version "{actualPluginVersion}"
+    id "io.github.c128lib.retro-assembler" version "{actualPluginVersion}"
 }
 
 retroProject {
@@ -118,7 +118,7 @@ retroProject {
 You can of course adjust all values inside `retroProject` to your needs.
 
 As you can see you don't have to download Retro Assembler Plugin, it will be automatically downloaded and used once `gradle` command is run.
-The plugin ID is `com.github.c128lib.retro-assembler` (Gradle Plugins portal publication pending).
+The plugin ID is `io.github.c128lib.retro-assembler` (Gradle Plugins portal publication pending).
 
 === Launching your build
 There are two core tasks that can be used from command line:

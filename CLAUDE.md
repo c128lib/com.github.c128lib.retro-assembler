@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Gradle Retro Assembler Plugin (Commodore 128) is a Gradle plugin forked from `c64lib/gradle-retro-assembler-plugin` that adds capability for building Assembly projects for the Commodore 128 (MOS 8502 / 65xx family of microprocessors). Currently supports Kick Assembler as the ASM dialect and defaults to VICE `x128`.
 
-Plugin ID: `com.github.c128lib.retro-assembler`
+Plugin ID: `io.github.c128lib.retro-assembler`
 
 ## Build Commands
 

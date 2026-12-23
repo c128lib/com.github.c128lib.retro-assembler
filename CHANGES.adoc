@@ -2,7 +2,7 @@
 
 0.1.0 (Commodore 128 fork)::
 * Initial fork of `c64lib/gradle-retro-assembler-plugin` (`1.8.0`) targeting the Commodore 128 (MOS 8502).
-* Plugin ID and coordinates updated to `com.github.c128lib.retro-assembler` (`group = "com.github.c128lib"`).
+* Plugin ID and coordinates updated to `io.github.c128lib.retro-assembler` (`group = "io.github.c128lib"`).
 * Default VICE executable changed from `x64sc` to `x128`.
 * Added `x128 { ... }` DSL configuration (`columns`, `go64`, `fullRamBanks`, `vdcMemory`, `videoStandard`, `model`, `extraArgs`).
 * Fixed `QueryForViceVersionAdapter` to read both stdout and stderr (VICE 3.9 Windows) and parse `X.Y` versions.
