@@ -54,8 +54,8 @@ project(":infra:gradle").tasks.jar { dependsOn(tasks.named("copySubProjectClasse
 tasks.named("copySubProjectClasses") { mustRunAfter(project(":infra:gradle").tasks.classes) }
 
 gradlePlugin {
-    website.set("https://c128lib.github.io/gradle-retro-assembler-plugin/")
-    vcsUrl.set("https://github.com/c128lib/gradle-retro-assembler-plugin")
+    website.set("https://c128lib.github.io/com.github.c128lib.retro-assembler/")
+    vcsUrl.set("https://github.com/c128lib/com.github.c128lib.retro-assembler")
     plugins {
         create("simplePlugin") {
             id = "com.github.c128lib.retro-assembler"
