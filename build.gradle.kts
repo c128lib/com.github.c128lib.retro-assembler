@@ -19,9 +19,6 @@ allprojects {
 
     repositories {
         mavenCentral()
-	jcenter {
-	    url = uri("https://jcenter.bintray.com/")
-	}
     }
 }
 

@@ -5,9 +5,6 @@ plugins {
 repositories {
   gradlePluginPortal()
   mavenCentral()
-  jcenter {
-    url = uri("https://jcenter.bintray.com/")
-  }
 }
 
 dependencies {

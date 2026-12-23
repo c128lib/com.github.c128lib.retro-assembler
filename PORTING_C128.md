@@ -96,10 +96,10 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 
 Elementi rilevati nel repository attuale che potrebbero convenire sistemare durante il porting:
 
-- [ ] **Rimozione di `jcenter()`** da `build.gradle.kts` e `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts` (repository dismesso).
+- [x] **Rimozione di `jcenter()`** da `build.gradle.kts`, `buildSrc/build.gradle.kts` e `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts` (repository dismesso).
 - [ ] **Aggiornamento stack di build**: attualmente Kotlin `1.7.0`, Java `11`, `com.gradle.plugin-publish` `0.14.0` (valutare upgrade a `1.x+` per la pubblicazione sul Gradle Plugin Portal).
-- [ ] **Publishing repository locale hardcoded** in `infra/gradle/build.gradle.kts` (`../../../consuming/maven-repo`).
-- [ ] **Typo nel package** `shared.gradle.fllter` (`BinaryInterleaver.kt`, `Nybbler.kt`).
+- [x] **Publishing repository locale hardcoded** in `infra/gradle/build.gradle.kts` (`../../../consuming/maven-repo`).
+- [x] **Typo nel package** `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt` e relative importazioni/test).
 
 ---
 
@@ -121,3 +121,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-20 | Verifica runtime `x128` + test end-to-end `128spec` | Completata | Verificati tutti i flag CLI su `C:\Vice\bin\x128.exe` (VICE 3.9); assemblato e lanciato `qs03-passing.spec.asm` con `KickAss.jar` 5.25 → `qs03-passing.spec.specOut` decodificato come `ALL TESTS PASSED: (1/1)`. Rilevato mapping PETSCII `_` → `¤` nei nomi file e output `-version` su stderr in VICE 3.9 |
 | 2026-12-21 | Pubblicazione `mavenLocal()` e test su progetto consumatore C128 | Completata | Eseguito `:infra:gradle:publishToMavenLocal` (0.1.0, Gradle 7.6.1/JDK 21). Creato progetto consumatore temporaneo Groovy su Gradle 8.5/JDK 21 con `id "com.github.c128lib.retro-assembler" version "0.1.0"` senza override di `viceExecutable`: task `asm` (`hello.prg`) e `test` (`passing.spec.asm` su `x128`) completati con `ALL TESTS PASSED: (1/1)` e `BUILD SUCCESSFUL` |
 | 2026-12-21 | Fase 2 — DSL `x128`, VDC charset, rename VIC-II e fix residui Fase 1 | Completata | Aggiunti `X128Options.kt`, `X128Extension.kt`, wiring in `RunTestOnViceAdapter`, fix stderr/regex in `QueryForViceVersionAdapter`, rinomina `Vic2CharsetWriter`/`Vic2SpriteWriter`, nuovo `VdcCharsetWriter` (16 byte/cella) + DSL `vdcCharset`, descrizione task `128spec`; `:infra:gradle:clean test :infra:gradle:jar` verde (151 task) |
+| 2026-12-23 | Pulizia debito tecnico | Completata | Rimossi `jcenter()` e repository Maven locale hardcoded; corretto typo package `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt`, import e test) |

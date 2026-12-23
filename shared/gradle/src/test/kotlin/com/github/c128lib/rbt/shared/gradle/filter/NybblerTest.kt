@@ -24,7 +24,7 @@ SOFTWARE.
 */
 package com.github.c128lib.rbt.shared.gradle.filter
 
-import com.github.c128lib.rbt.shared.gradle.fllter.Nybbler
+import com.github.c128lib.rbt.shared.gradle.filter.Nybbler
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
