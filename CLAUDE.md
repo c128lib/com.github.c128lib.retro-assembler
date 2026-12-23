@@ -42,7 +42,7 @@ The project is organized by business domains at the top level:
 - **compilers**: Compiles source files into binary files (currently Kick Assembler)
 - **dependencies**: Manages external dependencies (libraries downloaded from internet)
 - **emulators**: Emulates hardware (VICE emulator) for automated testing
-- **testing**: Supports automated testing (64spec framework)
+- **testing**: Supports automated testing (128spec framework, formerly 64spec)
 - **processors**: Processes asset files (graphics, music) for use in source files
   - **charpad**: Processes CharPad files for graphical assets
   - **spritepad**: Processes SpritePad files for graphical assets

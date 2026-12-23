@@ -9,21 +9,19 @@
 :docinfo:
 :actualKickAssVersion: 5.25
 :actualDockerVersion: 0.1.7
-:actualPluginVersion: 1.8.0
+:actualPluginVersion: 0.1.0
 
-Retro Build Tool brings automation to the C64 software building process.
-It is implemented as a Gradle plugin.
+Retro Build Tool brings automation to the Commodore 128 (C128) software building process.
+It is implemented as a Gradle plugin forked from `c64lib/gradle-retro-assembler-plugin` (`1.8.0`).
 
 Gradle is a universal build tool that is used for automation in IT industry.
 It supports Java ecosystem out of the box but is also extensible via plugin system.
 
-This plugin supports Commodore 64 output and KickAssembler only, but there are plans to extend it further.
+This plugin supports Commodore 128 output and KickAssembler, defaulting to VICE `x128`.
 
-This is an open source project hosted on https://github.com/c64lib/gradle-retro-assembler-plugin[GitHub].
-In case of any problems when working with the plugin, don't hesitate to create an https://github.com/c64lib/gradle-retro-assembler-plugin/issues[issue].
+This is an open source project hosted on https://github.com/c128lib/gradle-retro-assembler-plugin[GitHub].
+In case of any problems when working with the plugin, don't hesitate to create an https://github.com/c128lib/gradle-retro-assembler-plugin/issues[issue].
 Feel free to fork and create pull requests.
-
-The roadmap for the project is fairly dynamic, but it can be accessed and reviewed at any moment at https://github.com/orgs/c64lib/projects/3/views/6[this place].
 
 == Getting started
 
@@ -86,7 +84,7 @@ With Retro Build Tool it is possible to generate executable artifacts and deploy
 As for now, the Retro Build Tool is not able to provide all dependencies out of the box.
 It depends on some externally available commands (mostly for non-Java based tools) such as:
 
-* Vice C64 emulator (at least 3.7),
+* Vice C128 emulator (`x128`, at least 3.7),
 * Exomizer,
 * GoatTracker 2.
 
@@ -103,24 +101,24 @@ Fill it with following content:
 [source,groovy,subs="attributes"]
 ----
 plugins {
-    id "com.github.c64lib.retro-assembler" version "{actualPluginVersion}"
+    id "com.github.c128lib.retro-assembler" version "{actualPluginVersion}"
 }
 
 retroProject {
     dialect = "KickAssembler"
     dialectVersion = "{actualKickAssVersion}"
-    libDirs = [".ra/deps/c64lib"]
+    libDirs = [".ra/deps/c128lib"]
     srcDirs = ["lib", "spec"]
 
     // dependencies
-    libFromGitHub "c64lib/64spec", "0.7.0pr"
+    libFromGitHub "c128lib/128spec", "0.7.2"
 }
 ----
 
 You can of course adjust all values inside `retroProject` to your needs.
 
 As you can see you don't have to download Retro Assembler Plugin, it will be automatically downloaded and used once `gradle` command is run.
-The plugin is published into Plugins portal: https://plugins.gradle.org/plugin/com.github.c64lib.retro-assembler[https://plugins.gradle.org] and can be used as any other Gradle plugin.
+The plugin ID is `com.github.c128lib.retro-assembler` (Gradle Plugins portal publication pending).
 
 === Launching your build
 There are two core tasks that can be used from command line:
@@ -363,20 +361,20 @@ retroProject {
 
 Please note, that currently only GitHub is supported as a source for library releases.In future this will be extended.
 
-== Running Unit tests with 64spec
-Version 1.0.0 supports now launching unit tests written in KickAssembler.
+== Running Unit tests with 128spec
+Version 0.1.0 supports launching unit tests written in KickAssembler using `128spec` (compatible with `64spec`).
 In order to be able to do so, a Vice 3.7+ must be installed on a machine where tests will be launched.
-It is also assumed that `x64sc` command is available on the path.
-Also the 64spec library must be added to dependencies, as any other KickAssembler library:
+It is also assumed that `x128` command is available on the path.
+Also the 128spec library must be added to dependencies, as any other KickAssembler library:
 
 [source,groovy]
 ----
 retroProject {
-    libFromGitHub "c64lib/64spec", "0.7.0pr"
+    libFromGitHub "c128lib/128spec", "0.7.2"
 }
 ----
 
-Please note, that original version of 64spec does not work with newer versions of KickAssembler, therefore forked version is used.
+NOTE: Avoid underscores (`_`) in spec file names (e.g. prefer `passing.spec.asm` over `passing_spec.asm`), because VICE `fsdevice` maps `_` to `¤` in PETSCII output filenames.
 
 By default, Gradle Retro Assembler plugin detects whether there are any tests in your projects and if found it tries to launch them.
 It is assumed that tests are located in `spec` directory of project's root (or its
@@ -393,17 +391,23 @@ retroProject {
 
 The following will reconfigure plugin to seek for tests in `tests` directory and execute each test ended with `test.asm`.
 
-You can change Vice executable from `x64sc` into `x64`, or even change path to the Vice executable completely by using following setting:
+You can change Vice executable or path completely by using following setting:
 
 [source,groovy]
 ----
 retroProject {
-    viceExecutable = 'x64'
+    viceExecutable = 'x128'
+    x128 {
+        columns = X128Columns.COL_80     // COL_40 or COL_80
+        go64 = false                     // true to launch in C64 mode (-go64)
+        fullRamBanks = true              // -c128fullbanks
+        vdcMemory = VdcMemorySize.KB_64  // KB_16 or KB_64
+        videoStandard = VideoStandard.PAL // PAL or NTSC
+    }
 }
 ----
 
-Note, that as for now, the RBT is unable to determine exact version of Vice it is using nor whether to run `x64` or `x64sc` -- the `x64sc` is assumed as default.
-Also note, that currently only Vice 3.7 or above are supported.
+By default, `x128` is used and currently only Vice 3.7 or above are supported.
 
 == Processors
 
@@ -528,7 +532,7 @@ The following elements can be specified (multiple times) under `outputs`:
 ===== Charset
 Outputs charset data out of the CTM file.
 Each character is defined by 8 bytes.
-The layout of the data follows the layout scheme of the C64 character generator.
+The layout of the data follows the layout scheme of the VIC-II (C64/C128) character generator.
 
 .Elements of charset output
 start:: Number of the first character to be exported (zero-based, default: 0).
@@ -1038,7 +1042,7 @@ assembleStep("main") {
     to("build/output/main.prg")
     cpu = CpuType.MOS6510
     generateSymbols = true
-    includePaths("lib/c64lib")
+    includePaths("lib/c128lib")
     define("VERSION", "1.0")
 }
 ----
@@ -1217,7 +1221,7 @@ flows {
         assembleStep("main") {
             from("src/main.asm")
             to("build/game.prg")
-            includePaths("lib/c64lib")
+            includePaths("lib/c128lib")
             generateSymbols = true
         }
 
@@ -1237,7 +1241,7 @@ As for now two environments are supported: CircleCI (recommended) and TravisCI.
 === CircleCI
 If you keep your project on `github`, it is very easy then to configure https://circleci.com/[] as your CI (Continuous Integration) environment.
 So, after each push to `GitHub`, a gradle build will be automatically launched there, and all your `asm` sources will be assembled with Kick Assembler.
-If you have any 64spec tests, they will be also launched there using GUI-Less Vice and their results will influence your build results.
+If you have any 128spec tests, they will be also launched there using GUI-Less Vice and their results will influence your build results.
 
 If you break your code or break your tests, you will be then notified what's wrong.
 This will be all done automatically.
@@ -1279,11 +1283,11 @@ You still can modify few things in this file:
 
 You have to ensure, that `gradlew` launcher has executable rights on Linux machines, otherwise `run` command will fail.
 
-One thing you shouldn't modify is `docker/image` - the `maciejmalecki/c64libci:{actualDockerVersion}` is a dedicated image based on Debian Buster that has Java 11 and Vice 3.x preinstalled and is needed to run both KickAssembler and 64spec tests.
+One thing you shouldn't modify is `docker/image` - the `maciejmalecki/c64libci:{actualDockerVersion}` is a dedicated image based on Debian Buster that has Java 11 and Vice 3.x preinstalled and is needed to run both KickAssembler and 128spec tests.
 Since version `0.1.5` also Goattracker and Exomizer are available on the image.
 
 === TravisCI
-As for now it is not possible to install Vice 3.x on TravisCI due to outdated Linux images, so that 64spec tests are not working there.
+As for now it is not possible to install Vice 3.x on TravisCI due to outdated Linux images, so that 128spec tests are not working there.
 Remember to disable them with `-x` flag, i.e.:
 
 [source,bash]

@@ -1,5 +1,20 @@
 = Change log
 
+0.1.0 (Commodore 128 fork)::
+* Initial fork of `c64lib/gradle-retro-assembler-plugin` (`1.8.0`) targeting the Commodore 128 (MOS 8502).
+* Plugin ID and coordinates updated to `com.github.c128lib.retro-assembler` (`group = "com.github.c128lib"`).
+* Default VICE executable changed from `x64sc` to `x128`.
+* Added `x128 { ... }` DSL configuration (`columns`, `go64`, `fullRamBanks`, `vdcMemory`, `videoStandard`, `model`, `extraArgs`).
+* Fixed `QueryForViceVersionAdapter` to read both stdout and stderr (VICE 3.9 Windows) and parse `X.Y` versions.
+* Added `VdcCharsetWriter` (16-byte stride: 8 bitmap bytes + 8 padding bytes) and `vdcCharset` image DSL output.
+* Renamed `C64CharsetWriter` / `C64SpriteWriter` to `Vic2CharsetWriter` / `Vic2SpriteWriter`.
+* Renamed `testing/64spec` module to `testing/128spec` (`a128spec`, `Run128SpecTestUseCase`) and verified compatibility with `128spec`.
+* Added `CpuType.MOS8502` and aligned `processors/spritepad` packages to `com.c128lib.rbt.processors.spritepad.*`.
+* Build cleanup: removed `jcenter()`, removed hardcoded local Maven repo, fixed `shared.gradle.filter` package typo, upgraded `com.gradle.plugin-publish` to `1.2.1`, aligned Kotlin to `1.7.10`, and configured LF line endings for `*.kt`/`*.kts` in `.gitattributes`.
+* Kick Assembler continues to be downloaded from `c64lib/asm-ka`.
+
+== Upstream changelog (`c64lib/gradle-retro-assembler-plugin`)
+
 1.8.0::
 * Processors: Add GoatTracker music processor support (#122)
 * Processors: Enhance PNG image processor step support (#121)

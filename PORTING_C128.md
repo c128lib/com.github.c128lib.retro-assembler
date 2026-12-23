@@ -77,7 +77,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 
 #### 1.5 Documentazione, licenza e verifica finale
 - [x] Intestazione `LICENSE` mantenuta invariata per compatibilità con Spotless (`licenseHeaderFile(rootProject.file("LICENSE"))`).
-- [x] Aggiornati `README.md` e `CLAUDE.md` (restano `CHANGES.adoc` e `doc/` per le note storiche/manuale).
+- [x] Aggiornati `README.md`, `CLAUDE.md`, `CHANGES.adoc`, `doc/index.adoc` e `doc/concept/_04_requirements.adoc`.
 - [x] Verificato `gradle-7.6.1 test :infra:gradle:jar --no-daemon` → **BUILD SUCCESSFUL** (150 task).
 - [x] Testare il plugin su un progetto C128 consumatore reale (pubblicazione locale su `mavenLocal()` con `:infra:gradle:publishToMavenLocal` → risolto e verificato su Gradle 8.5 / JDK 21 con `asm` + `test` e default `viceExecutable = "x128"`: `ALL TESTS PASSED: (1/1)`, `Overall test report (1/1) Success`, `BUILD SUCCESSFUL`). Nota: su JDK 21 il progetto consumatore richiede script Kotlin (`.gradle.kts`) con Gradle 7.6.1 oppure Gradle 8.5 per script Groovy (`.gradle`).
 
@@ -124,3 +124,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-23 | Pulizia debito tecnico | Completata | Rimossi `jcenter()` e repository Maven locale hardcoded; corretto typo package `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt`, import e test) |
 | 2026-12-23 | Aggiornamento stack di build | Completata | `com.gradle.plugin-publish` `0.14.0` → `1.2.1` (migrazione `pluginBundle {}` → `gradlePlugin {}`), Kotlin allineato a `1.7.10`, Java target `11` confermato; `test :infra:gradle:jar` verde (150 task) |
 | 2026-12-23 | Pulizia residui rebranding (punto 3) | Completata | Riallineati package/import `processors/spritepad` (`com.c64lib` → `com.c128lib`), rinominato modulo `testing/64spec` → `testing/128spec` (`a128spec`, `Run128SpecTestUseCase`), aggiunto `CpuType.MOS8502` e aggiornati `ImageTask.kt`/`FlowDsl.kt`, aggiunti `*.kt`/`*.kts text eol=lf` in `.gitattributes`; `test :infra:gradle:jar` verde (150 task) |
+| 2026-12-23 | Aggiornamento documentazione (punto 2) | Completata | Aggiornati `CHANGES.adoc` (nuova sezione `0.1.0`), `CLAUDE.md`, `doc/concept/_04_requirements.adoc` e `doc/index.adoc` (`x128`, `128spec`, DSL `x128 { ... }`, `c128lib`) |

@@ -29,11 +29,11 @@ The following tools are only required if you use the corresponding processors:
 
 ==== VICE Emulator
 
-Required for running KickAssembler-based unit tests using the 64spec framework.
+Required for running KickAssembler-based unit tests using the 128spec framework (compatible with 64spec).
 
 Version:: 3.7 or higher
 Installation:: Available at https://vice-emu.sourceforge.io/
-Environment:: Must be available on system `PATH` as `x64sc` or `x64` command
+Environment:: Must be available on system `PATH` as `x128` command
 
 ==== Exomizer
 
@@ -45,7 +45,7 @@ Usage:: Used with `commandStep` in Pipeline DSL or custom build scripts
 
 ==== GoatTracker 2
 
-Music editor and SID file generator for Commodore 64 sound compositions.
+Music editor and SID file generator for Commodore 64/128 sound compositions.
 
 Version:: 2.x (latest recommended)
 Installation:: Available at https://www.jammer2000.co.uk/goat/
@@ -107,7 +107,7 @@ Converts GoatTracker SNG music files into embeddable SID format:
 
 === Image Converter
 
-Processes standard image formats (PNG, etc.) into binary data suitable for C64 programs.
+Processes standard image formats (PNG, etc.) into binary data suitable for C128 programs (VIC-II sprites/charsets and VDC charsets).
 
 === Generic Processors
 
