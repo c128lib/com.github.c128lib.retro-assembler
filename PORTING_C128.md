@@ -97,7 +97,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 Elementi rilevati nel repository attuale che potrebbero convenire sistemare durante il porting:
 
 - [x] **Rimozione di `jcenter()`** da `build.gradle.kts`, `buildSrc/build.gradle.kts` e `buildSrc/src/main/kotlin/rbt.kotlin.gradle.kts` (repository dismesso).
-- [ ] **Aggiornamento stack di build**: attualmente Kotlin `1.7.0`, Java `11`, `com.gradle.plugin-publish` `0.14.0` (valutare upgrade a `1.x+` per la pubblicazione sul Gradle Plugin Portal).
+- [x] **Aggiornamento stack di build**: `com.gradle.plugin-publish` aggiornato `0.14.0` → `1.2.1` (rimosso blocco deprecato `pluginBundle {}`, metadati migrati in `gradlePlugin {}`), Kotlin allineato `1.7.0` → `1.7.10` (coerente con Gradle 7.6), target Java mantenuto a `11` per compatibilità consumer JDK 11/17/21.
 - [x] **Publishing repository locale hardcoded** in `infra/gradle/build.gradle.kts` (`../../../consuming/maven-repo`).
 - [x] **Typo nel package** `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt` e relative importazioni/test).
 
@@ -122,3 +122,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-21 | Pubblicazione `mavenLocal()` e test su progetto consumatore C128 | Completata | Eseguito `:infra:gradle:publishToMavenLocal` (0.1.0, Gradle 7.6.1/JDK 21). Creato progetto consumatore temporaneo Groovy su Gradle 8.5/JDK 21 con `id "com.github.c128lib.retro-assembler" version "0.1.0"` senza override di `viceExecutable`: task `asm` (`hello.prg`) e `test` (`passing.spec.asm` su `x128`) completati con `ALL TESTS PASSED: (1/1)` e `BUILD SUCCESSFUL` |
 | 2026-12-21 | Fase 2 — DSL `x128`, VDC charset, rename VIC-II e fix residui Fase 1 | Completata | Aggiunti `X128Options.kt`, `X128Extension.kt`, wiring in `RunTestOnViceAdapter`, fix stderr/regex in `QueryForViceVersionAdapter`, rinomina `Vic2CharsetWriter`/`Vic2SpriteWriter`, nuovo `VdcCharsetWriter` (16 byte/cella) + DSL `vdcCharset`, descrizione task `128spec`; `:infra:gradle:clean test :infra:gradle:jar` verde (151 task) |
 | 2026-12-23 | Pulizia debito tecnico | Completata | Rimossi `jcenter()` e repository Maven locale hardcoded; corretto typo package `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt`, import e test) |
+| 2026-12-23 | Aggiornamento stack di build | Completata | `com.gradle.plugin-publish` `0.14.0` → `1.2.1` (migrazione `pluginBundle {}` → `gradlePlugin {}`), Kotlin allineato a `1.7.10`, Java target `11` confermato; `test :infra:gradle:jar` verde (150 task) |

@@ -27,7 +27,7 @@ repositories {
 }
 
 dependencies {
-  implementation("org.jetbrains.kotlin:kotlin-stdlib:1.7.0")
+  implementation("org.jetbrains.kotlin:kotlin-stdlib:1.7.10")
   implementation("io.vavr:vavr:1.0.0-alpha-3")
   implementation("io.vavr:vavr-kotlin:0.10.2")
   testImplementation("org.junit.jupiter:junit-jupiter:5.7.0")

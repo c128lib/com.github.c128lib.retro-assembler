@@ -10,7 +10,7 @@ plugins {
     id("rbt.kotlin")
     id("java-gradle-plugin")
     id("maven-publish")
-    id("com.gradle.plugin-publish") version "0.14.0"
+    id("com.gradle.plugin-publish") version "1.2.1"
 }
 
 group = "com.github.c128lib.retro-assembler"
@@ -53,19 +53,16 @@ project(":infra:gradle").tasks.jar { dependsOn(tasks.named("copySubProjectClasse
 
 tasks.named("copySubProjectClasses") { mustRunAfter(project(":infra:gradle").tasks.classes) }
 
-pluginBundle {
-    website = "https://c128lib.github.io/gradle-retro-assembler-plugin/"
-    vcsUrl = "https://github.com/c128lib/gradle-retro-assembler-plugin"
-    tags = listOf("assembly", "65xx", "mos6502", "mos8502", "c128", "vdc")
-}
-
 gradlePlugin {
+    website.set("https://c128lib.github.io/gradle-retro-assembler-plugin/")
+    vcsUrl.set("https://github.com/c128lib/gradle-retro-assembler-plugin")
     plugins {
         create("simplePlugin") {
             id = "com.github.c128lib.retro-assembler"
             displayName = "Retro Assembler Plugin (Commodore 128)"
             description =
                 "Embeds various 65xx/8502 assemblers and provides basic functionality to have builds for your beloved C128"
+            tags.set(listOf("assembly", "65xx", "mos6502", "mos8502", "c128", "vdc"))
             implementationClass = "com.github.c128lib.gradle.RetroAssemblerPlugin"
         }
     }
