@@ -44,7 +44,7 @@ abstract class ImageTask : BaseFlowStepTask() {
   @get:OutputFiles abstract val outputFiles: ConfigurableFileCollection
 
   init {
-    description = "Processes image files to generate C64-compatible formats"
+    description = "Processes image files to generate C128/VIC-II/VDC-compatible formats"
   }
 
   override fun executeStepLogic(step: FlowStep) {

@@ -104,7 +104,8 @@ data class GoattrackerConfig(
 enum class CpuType {
   MOS6502,
   MOS6510,
-  MOS65C02
+  MOS65C02,
+  MOS8502
 }
 
 enum class AssemblyOptimization {

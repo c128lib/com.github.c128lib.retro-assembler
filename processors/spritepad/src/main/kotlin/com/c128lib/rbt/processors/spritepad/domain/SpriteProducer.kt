@@ -22,7 +22,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
-package com.c64lib.rbt.processors.spritepad.domain
+package com.c128lib.rbt.processors.spritepad.domain
 
 import com.github.c128lib.rbt.shared.domain.OutOfDataException
 import com.github.c128lib.rbt.shared.processor.BinaryProducer

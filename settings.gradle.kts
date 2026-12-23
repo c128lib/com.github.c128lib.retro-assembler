@@ -25,8 +25,8 @@ include(":compilers:kickass:adapters:out:filedownload")
 include(":emulators:vice")
 include(":emulators:vice:adapters:out:gradle")
 
-include(":testing:64spec")
-include(":testing:64spec:adapters:in:gradle")
+include(":testing:128spec")
+include(":testing:128spec:adapters:in:gradle")
 
 include(":dependencies")
 include(":dependencies:adapters:in:gradle")

@@ -96,8 +96,8 @@ dependencies {
     compileOnly(project(":emulators:vice"))
     compileOnly(project(":emulators:vice:adapters:out:gradle"))
 
-    compileOnly(project(":testing:64spec"))
-    compileOnly(project(":testing:64spec:adapters:in:gradle"))
+    compileOnly(project(":testing:128spec"))
+    compileOnly(project(":testing:128spec:adapters:in:gradle"))
 
     compileOnly(project(":dependencies"))
     compileOnly(project(":dependencies:adapters:in:gradle"))

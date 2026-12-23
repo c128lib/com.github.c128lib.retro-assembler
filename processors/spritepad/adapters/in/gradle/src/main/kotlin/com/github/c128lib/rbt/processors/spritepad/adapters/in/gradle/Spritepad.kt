@@ -24,8 +24,8 @@ SOFTWARE.
 */
 package com.github.c128lib.rbt.processors.spritepad.adapters.`in`.gradle
 
-import com.c64lib.rbt.processors.spritepad.domain.SpriteProducer
-import com.c64lib.rbt.processors.spritepad.usecase.ProcessSpritepadUseCase
+import com.c128lib.rbt.processors.spritepad.domain.SpriteProducer
+import com.c128lib.rbt.processors.spritepad.usecase.ProcessSpritepadUseCase
 import com.github.c128lib.rbt.shared.gradle.GROUP_BUILD
 import com.github.c128lib.rbt.shared.gradle.dsl.PreprocessingExtension
 import com.github.c128lib.rbt.shared.gradle.dsl.SpritepadPipelineExtension

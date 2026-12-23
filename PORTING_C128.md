@@ -22,7 +22,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 | `flows` | Compatibile | Orchestrazione generica basata su Gradle Workers API. |
 | `shared` | Da adeguare (namespace/default) | Contiene `RetroAssemblerPluginExtension` con default `viceExecutable = "x64sc"`. |
 | `emulators/vice` | Da verificare | Usa `extension.viceExecutable`; verificare compatibilità di tutti i flag CLI con `x128`. |
-| `testing/64spec` | Da verificare / adattare | Esegue test su VICE e parsea l'output PETSCII con regex `\((\d+)/(\d+)\)`. Verificare funzionamento in modalità C128 nativa. |
+| `testing/128spec` | Completato | Modulo rinominato da `testing/64spec` (package `a128spec`, `Run128SpecTestUseCase`). Esegue test su VICE `x128` e parsea l'output PETSCII con regex `\((\d+)/(\d+)\)`. |
 | `infra/gradle` | Da adeguare | Entry point del plugin, coordinate, `id`, `group`, metadati Plugin Portal e task `copySubProjectClasses`. |
 
 ---
@@ -47,7 +47,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
   - `displayName` e `description` orientati al Commodore 128
   - `implementationClass = "com.github.c128lib.gradle.RetroAssemblerPlugin"`
   - `pluginBundle`: `website`, `vcsUrl`, `tags` (`mos8502`, `c128`, `vdc`)
-- [x] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (254 file `.kt` e 49 directory rinominate). Nota: `processors/spritepad` e relative importazioni usano il package preesistente `com.c64lib.rbt.processors.spritepad.*` (senza `.github.`), lasciato invariato per ora.
+- [x] Refactoring dei package `com.github.c64lib.*` → `com.github.c128lib.*` in sorgenti e test (254 file `.kt` e 49 directory rinominate). Successivamente riallineato anche `processors/spritepad` (`com.c64lib.*` → `com.c128lib.*`).
 
 #### 1.2 Emulatore VICE (`x128`)
 - [x] In `shared/gradle/.../dsl/RetroAssemblerPluginExtension.kt`, cambiato il default `var viceExecutable = "x64sc"` → `"x128"`.
@@ -60,16 +60,16 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [x] Verificato il comportamento di `x128` all'avvio in modalità nativa C128: `-40col` / `-80col` (non esiste `+80col`), `-go64` (modalità C64) / `+go64` (modalità C128 nativa, default).
 - [x] Fix `QueryForViceVersionAdapter`: legge sia `standardOutput` sia `errorOutput` (per `x128 -version` su VICE 3.9 Windows) e corretta la regex per supportare versioni `X.Y` oltre a `X.Y.Z`. Aggiunto `QueryForViceVersionAdapterTest`.
 
-#### 1.3 Framework di test (`testing/64spec` / `128spec`)
+#### 1.3 Framework di test (`testing/128spec`, ex `testing/64spec`)
 - [x] Verificata compatibilità con `../128spec` (`lib/128spec.asm` v0.7.2):
   - **C128 nativo**: upstart BASIC a `$1c01`, chiamata `_SETBNK` (`$FF68`) prima di `_OPEN` su device `8` (`result_file_name + ",p,w"`).
   - **Variabili CLI**: legge `on_exit` (`jam` → `.byte $02`), `write_final_results_to_file` (`true` disabilita anche il prompt `Press SPACE to continue` in `it()`), e `result_file_name` — tutte già passate da `KickAssembleSpecAdapter`. Nota: `change_character_set = true` passato da `KickAssembleSpecAdapter` è ignorato da `128spec.asm` (default `"lowercase"`).
-  - **Formato output**: `_print_result_numbers` scrive `(<passed>/<total>)<CR>`, compatibile con la regex `\((\d+)/(\d+)\)` di `Run64SpecTestUseCase`.
+  - **Formato output**: `_print_result_numbers` scrive `(<passed>/<total>)<CR>`, compatibile con la regex `\((\d+)/(\d+)\)` di `Run128SpecTestUseCase`.
   - **VICE `-fs8` / `-virtualdev8`**: coerente con `_SETLFS #13, #8, #2`.
 - [x] Eseguito test end-to-end su `x128` (VICE 3.9) con `KickAss.jar` 5.25 e flag esatti di `KickAssembleSpecAdapter` / `RunTestOnViceAdapter`:
   - `qs03-passing.spec.asm` → generato `qs03-passing.spec.specOut` (25 byte), output decodificato da `fromPetscii`: `ALL TESTS PASSED: (1/1)`, compatibile con la regex `\((\d+)/(\d+)\)`.
   - **Nota sui nomi file**: il carattere `_` nel nome del file (es. `qs03-passing_spec.asm`) viene convertito da VICE `fsdevice` in `¤` (`qs03-passing¤spec.specOut`) a causa del mapping PETSCII, quindi `resultFile(testSource)` funziona correttamente con file `*.spec.asm` privi di underscore.
-- [x] Aggiornata la descrizione del task `Test.kt` verso `128spec` (`"Run tests written with 128spec (compatible with 64spec)"`). Package/modulo `testing/64spec` e classe `Run64SpecTestUseCase` mantenuti invariati per evitare churn strutturale.
+- [x] Aggiornata la descrizione del task `Test.kt` verso `128spec` (`"Run tests written with 128spec (compatible with 64spec)"`) e completata la rinomina del modulo `testing/64spec` → `testing/128spec` (package `a128spec`, classe `Run128SpecTestUseCase`).
 
 #### 1.4 Kick Assembler
 - [x] Deciso di mantenere l'URL di `c64lib/asm-ka` in `compilers/kickass/.../DownloadKickAssemblerUseCase.kt`.
@@ -123,3 +123,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-21 | Fase 2 — DSL `x128`, VDC charset, rename VIC-II e fix residui Fase 1 | Completata | Aggiunti `X128Options.kt`, `X128Extension.kt`, wiring in `RunTestOnViceAdapter`, fix stderr/regex in `QueryForViceVersionAdapter`, rinomina `Vic2CharsetWriter`/`Vic2SpriteWriter`, nuovo `VdcCharsetWriter` (16 byte/cella) + DSL `vdcCharset`, descrizione task `128spec`; `:infra:gradle:clean test :infra:gradle:jar` verde (151 task) |
 | 2026-12-23 | Pulizia debito tecnico | Completata | Rimossi `jcenter()` e repository Maven locale hardcoded; corretto typo package `shared.gradle.fllter` → `shared.gradle.filter` (`BinaryInterleaver.kt`, `Nybbler.kt`, import e test) |
 | 2026-12-23 | Aggiornamento stack di build | Completata | `com.gradle.plugin-publish` `0.14.0` → `1.2.1` (migrazione `pluginBundle {}` → `gradlePlugin {}`), Kotlin allineato a `1.7.10`, Java target `11` confermato; `test :infra:gradle:jar` verde (150 task) |
+| 2026-12-23 | Pulizia residui rebranding (punto 3) | Completata | Riallineati package/import `processors/spritepad` (`com.c64lib` → `com.c128lib`), rinominato modulo `testing/64spec` → `testing/128spec` (`a128spec`, `Run128SpecTestUseCase`), aggiunto `CpuType.MOS8502` e aggiornati `ImageTask.kt`/`FlowDsl.kt`, aggiunti `*.kt`/`*.kts text eol=lf` in `.gitattributes`; `test :infra:gradle:jar` verde (150 task) |

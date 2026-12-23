@@ -86,8 +86,8 @@ import com.github.c128lib.rbt.shared.gradle.dsl.EXTENSION_DSL_NAME
 import com.github.c128lib.rbt.shared.gradle.dsl.PREPROCESSING_EXTENSION_DSL_NAME
 import com.github.c128lib.rbt.shared.gradle.dsl.PreprocessingExtension
 import com.github.c128lib.rbt.shared.gradle.dsl.RetroAssemblerPluginExtension
-import com.github.c128lib.rbt.testing.a64spec.adapters.`in`.gradle.Test
-import com.github.c128lib.rbt.testing.a64spec.usecase.Run64SpecTestUseCase
+import com.github.c128lib.rbt.testing.a128spec.adapters.`in`.gradle.Test
+import com.github.c128lib.rbt.testing.a128spec.usecase.Run128SpecTestUseCase
 import java.io.File
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -190,8 +190,8 @@ class RetroAssemblerPlugin : Plugin<Project> {
       val runSpec =
           project.tasks.create(TASK_TEST, Test::class.java) { task ->
             task.extension = extension
-            task.run64SpecTestUseCase =
-                Run64SpecTestUseCase(RunTestOnViceUseCase(RunTestOnViceAdapter(project, extension)))
+            task.run128SpecTestUseCase =
+                Run128SpecTestUseCase(RunTestOnViceUseCase(RunTestOnViceAdapter(project, extension)))
           }
       runSpec.dependsOn(assembleSpec)
 

@@ -24,7 +24,7 @@ SOFTWARE.
 */
 package com.github.c128lib.rbt.flows.adapters.out.spritepad
 
-import com.c64lib.rbt.processors.spritepad.usecase.ProcessSpritepadUseCase
+import com.c128lib.rbt.processors.spritepad.usecase.ProcessSpritepadUseCase
 import com.github.c128lib.rbt.flows.domain.FlowValidationException
 import com.github.c128lib.rbt.flows.domain.config.SpritepadCommand
 import com.github.c128lib.rbt.flows.domain.port.SpritepadPort

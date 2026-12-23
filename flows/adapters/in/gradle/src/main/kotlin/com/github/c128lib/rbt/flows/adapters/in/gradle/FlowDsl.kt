@@ -67,7 +67,7 @@ import com.github.c128lib.rbt.flows.domain.FlowStep
  *     from("build/output/main.prg")
  *     to("build/output/main.exo")
  *     param("sfx")
- *     param("\$0801")
+ *     param("\$1c01")
  *     option("-o", "build/output/main.exo")
  * }
  * ```
@@ -149,10 +149,10 @@ import com.github.c128lib.rbt.flows.domain.FlowStep
  *         assembleStep("main") {
  *             from("src/main/main.asm")
  *             to("build/output/main.prg")
- *             cpu = CpuType.MOS6510
+ *             cpu = CpuType.MOS8502
  *             generateSymbols = true
  *             optimization = AssemblyOptimization.SPEED
- *             includePaths("build/assets", "build/generated", "lib/c64lib")
+ *             includePaths("build/assets", "build/generated", "lib/c128lib")
  *         }
  *
  *         // Compress the final program
@@ -160,7 +160,7 @@ import com.github.c128lib.rbt.flows.domain.FlowStep
  *             from("build/output/main.prg")
  *             to("build/output/main.exo")
  *             param("sfx")
- *             param("\$0801")
+ *             param("\$1c01")
  *             option("-o", "build/output/main.exo")
  *         }
  *
