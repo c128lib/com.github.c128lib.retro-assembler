@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `io.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Porting C128 completato (Fase 0, Fase 1, Fase 2 incluso `CpuType.Z80`/valutazione multi-CPU, debito tecnico, documentazione, CI); `0.1.0` inviato al Gradle Plugin Portal
+- **Stato attuale**: Porting C128 completato (Fase 0, Fase 1, Fase 2 incluso `CpuType.Z80`/valutazione multi-CPU, debito tecnico, documentazione, CI verde su `71cd2b6` e smoke test `io.github.c128lib.retro-assembler` superato); `0.1.0` in attesa di approvazione sul Gradle Plugin Portal
 
 ---
 
@@ -142,3 +142,4 @@ Il Commodore 128 include anche una CPU **Zilog Z80** oltre al MOS 8502. L'archit
 | 2026-12-23 | Aggiornamento documentazione (punto 2) | Completata | Aggiornati `CHANGES.adoc` (nuova sezione `0.1.0`), `CLAUDE.md`, `doc/concept/_04_requirements.adoc` e `doc/index.adoc` (`x128`, `128spec`, DSL `x128 { ... }`, `c128lib`) |
 | 2026-12-23 | CI GitHub Actions e invio al Plugin Portal | Completata | Sostituito `.travis.yml` con `.github/workflows/ci.yml` (JDK 11/17/21) e `publish.yml`; migrati `group` e plugin `id` da `com.github.c128lib` a `io.github.c128lib` (policy Gradle Plugin Portal); eseguito `:infra:gradle:publishPlugins` (`0.1.0` inviato per approvazione) |
 | 2026-12-24 | Cleanup Fase 3, fix CI `gradlew` e preparazione Z80 | Completata | Aggiornati test `flows` (`C64` → `C128`), `doc/index.adoc` e `doc/concept/_04_requirements.adoc`; impostato bit eseguibile `+x` su `gradlew` per GitHub Actions (`54ed4a4`); aggiunto `CpuType.Z80` e valutazione architetturale multi-CPU (sezione 4.1) |
+| 2026-12-24 | Verifica CI e smoke test finale `io.github.c128lib.retro-assembler` | Completata | CI GitHub Actions verde su `71cd2b6` (JDK 11/17/21); pubblicato `:infra:gradle:publishToMavenLocal` (`0.1.0`, `BUILD SUCCESSFUL`) ed eseguito smoke test consumer con `id("io.github.c128lib.retro-assembler") version "0.1.0"`, DSL `x128 { ... }`, default `x128` e `128spec` (`qs03-passing.spec.asm`) → `ALL TESTS PASSED: (1/1)`, `BUILD SUCCESSFUL in 16s`. Corretto package `AssemblerType` in `README.md`. In attesa di approvazione `0.1.0` sul Gradle Plugin Portal |

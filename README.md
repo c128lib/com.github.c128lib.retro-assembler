@@ -18,7 +18,7 @@ plugins {
 }
 
 retroProject {
-    dialect = com.github.c128lib.rbt.shared.domain.AssemblerType.KickAssembler
+    dialect = com.github.c128lib.retroassembler.domain.AssemblerType.KickAssembler
     // viceExecutable defaults to "x128"
     // spec = ... // 128spec / 64spec compatible tests
 
