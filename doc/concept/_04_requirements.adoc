@@ -58,7 +58,7 @@ Features::
 
 [NOTE]
 ====
-GoatTracker processor support is experimental in version 1.8.0.
+GoatTracker processor support is experimental in version 0.1.0.
 The syntax and behavior may change in future releases.
 ====
 
@@ -96,7 +96,7 @@ Animation and color export are not currently supported.
 
 [WARNING]
 ====
-Experimental feature in version 1.8.0.
+Experimental feature in version 0.1.0.
 ====
 
 Converts GoatTracker SNG music files into embeddable SID format:
@@ -119,11 +119,11 @@ Data compression processors such as Exomizer that reduce program size.
 
 == CI/CD Requirements
 
-For continuous integration environments (CircleCI, TravisCI), additional tools may be available:
+For continuous integration environments (GitHub Actions, CircleCI, TravisCI), additional tools may be available:
 
 === CircleCI
 
-The official Docker image `maciejmalecki/c64libci:0.1.7` includes:
+The legacy upstream Docker image `maciejmalecki/c64libci:0.1.7` (from `c64lib`) includes:
 
 * Java 11+
 * Gradle

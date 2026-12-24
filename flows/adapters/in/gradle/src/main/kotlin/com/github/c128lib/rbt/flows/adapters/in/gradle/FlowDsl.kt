@@ -180,7 +180,7 @@ import com.github.c128lib.rbt.flows.domain.FlowStep
  *         description = "Test the compiled program"
  *
  *         // Run automated tests in emulator
- *         commandStep("runTests", "x64sc") {
+ *         commandStep("runTests", "x128") {
  *             from("build/output/game.d64", "tests/test-suite.prg")
  *             to("build/test-results/results.txt")
  *             option("-autostart", "tests/test-suite.prg")

@@ -1,11 +1,11 @@
-# Valutazioni e Roadmap di Porting — `com.github.c128lib.retro-assembler`
+# Valutazioni e Roadmap di Porting — `io.github.c128lib.retro-assembler`
 
-Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) verso una versione dedicata al **Commodore 128** (`com.github.c128lib.retro-assembler`).
+Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) verso una versione dedicata al **Commodore 128** (`io.github.c128lib.retro-assembler`, ex `com.github.c128lib.retro-assembler`).
 
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
-- **Plugin target**: `io.github.c128lib.retro-assembler` (ex `com.github.c128lib.retro-assembler`)
+- **Plugin target**: `io.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 1 completata e Fase 2 implementata (DSL `x128`, fix `QueryForViceVersionAdapter`, rinomina writer VIC-II, `VdcCharsetWriter` 16-byte stride, descrizione task `128spec`)
+- **Stato attuale**: Fase 0, Fase 1, Fase 2 (escluso multi-CPU/Z80), debito tecnico, documentazione e CI completati; `0.1.0` inviato al Gradle Plugin Portal
 
 ---
 
@@ -18,12 +18,12 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 | `processors/charpad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
 | `processors/spritepad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
 | `processors/goattracker` | Compatibile | Invoca `gt2reloc` per il chip SID (presente e compatibile anche su C128). |
-| `processors/image` | Compatibile (VIC-II) | `C64CharsetWriter` (8×8 charset) e `C64SpriteWriter` (24×21 sprite, 64 byte) generano dati VIC-II riutilizzabili. Valutare rinomina semantica e futuri writer VDC. |
+| `processors/image` | Completato (VIC-II + VDC) | `Vic2CharsetWriter` (8×8 charset) e `Vic2SpriteWriter` (24×21 sprite, 64 byte) rinominati; aggiunto `VdcCharsetWriter` (16 byte/cella) con DSL `vdcCharset`. |
 | `flows` | Compatibile | Orchestrazione generica basata su Gradle Workers API. |
-| `shared` | Da adeguare (namespace/default) | Contiene `RetroAssemblerPluginExtension` con default `viceExecutable = "x64sc"`. |
-| `emulators/vice` | Da verificare | Usa `extension.viceExecutable`; verificare compatibilità di tutti i flag CLI con `x128`. |
+| `shared` | Completato | `RetroAssemblerPluginExtension` con default `viceExecutable = "x128"`, DSL `x128 { ... }` (`X128Extension`) ed enum `X128Columns`, `VdcMemorySize`, `VideoStandard`. |
+| `emulators/vice` | Completato | Default `x128`, flag CLI verificati su VICE 3.9, fix `QueryForViceVersionAdapter` (stdout/stderr + regex `X.Y`) e wiring opzioni `x128`. |
 | `testing/128spec` | Completato | Modulo rinominato da `testing/64spec` (package `a128spec`, `Run128SpecTestUseCase`). Esegue test su VICE `x128` e parsea l'output PETSCII con regex `\((\d+)/(\d+)\)`. |
-| `infra/gradle` | Da adeguare | Entry point del plugin, coordinate, `id`, `group`, metadati Plugin Portal e task `copySubProjectClasses`. |
+| `infra/gradle` | Completato | Entry point del plugin migrato a `group = "io.github.c128lib.retro-assembler"`, `id = "io.github.c128lib.retro-assembler"`, metadati Plugin Portal in `gradlePlugin {}`. |
 
 ---
 
@@ -105,7 +105,7 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 
 ## 4. Note strategiche: fork dedicato vs upstream
 
-- Un **fork dedicato** (`com.github.c128lib.retro-assembler`) ha pieno senso se il plugin evolverà con funzionalità specifiche del Commodore 128 (es. `128spec`, VDC 80 colonne, opzioni `x128`/MMU, eventuale toolchain Z80).
+- Un **fork dedicato** (`io.github.c128lib.retro-assembler`) ha pieno senso se il plugin evolverà con funzionalità specifiche del Commodore 128 (es. `128spec`, VDC 80 colonne, opzioni `x128`/MMU, eventuale toolchain Z80).
 - Se invece l'obiettivo rimane limitato al cambio di default (`x64sc` → `x128`) e rebranding, va tenuto presente il costo di manutenzione nel tempo per riallineare bugfix e aggiornamenti Gradle dal repository `c64lib`.
 
 ---

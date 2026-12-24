@@ -314,7 +314,7 @@ This can be easily achieved with `libDirs` parameter.
 
 `libDirs`:: Provides array of directory locations where your libraries are downloaded; default value: `[]`.
 
-If you want to use `c64lib` set of ASM libraries and also use <<Charpad exports>> and <<Spritepad exports>> configured to use `build` directory as a output, use following snippet:
+If you want to use `c64lib` (or compatible `c128lib`) ASM libraries and also use <<Charpad exports>> and <<Spritepad exports>> configured to use `build` directory as a output, use following snippet:
 
 [source,groovy,subs="attributes"]
 ----
@@ -664,7 +664,7 @@ Meta data are exported in form of Assembly labels.
 meta {
   dialect = "KickAssembler"
   includeMode = true
-  namespace = "c64lib"
+  namespace = "c128lib"
   prefix = "logo_"
   output = file("charset/game-logo-meta.asm")
 }
@@ -680,7 +680,7 @@ The example from above results in generated the following meta data source file:
   DO NOT MODIFY THIS FILE!
 */
 
-.filenamespace c64lib
+.filenamespace c128lib
 
 .label logo_backgroundColour0 = 0
 .label logo_backgroundColour1 = 0

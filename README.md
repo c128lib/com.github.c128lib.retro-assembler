@@ -10,6 +10,49 @@ Plugin ID: `io.github.c128lib.retro-assembler`
 
 Kick Assembler is still downloaded from `https://github.com/c64lib/asm-ka/releases/download/{version}/KickAss.jar`.
 
+## Quick Start (Commodore 128)
+
+```kotlin
+plugins {
+    id("io.github.c128lib.retro-assembler") version "0.1.0"
+}
+
+retroProject {
+    dialect = com.github.c128lib.rbt.shared.domain.AssemblerType.KickAssembler
+    // viceExecutable defaults to "x128"
+    // spec = ... // 128spec / 64spec compatible tests
+
+    x128 {
+        columns = com.github.c128lib.rbt.shared.domain.X128Columns.COL_80
+        go64 = false
+        fullRamBanks = true
+        vdcMemory = com.github.c128lib.rbt.shared.domain.VdcMemorySize.KB_64
+        videoStandard = com.github.c128lib.rbt.shared.domain.VideoStandard.PAL
+        // model = "c128"
+        // extraArgs = listOf("-moncommands", "symbols.vs")
+    }
+}
+```
+
+### VDC Charset Export
+
+The image preprocessor supports exporting 8×8 character sets in VDC 16-byte stride format (8 bitmap bytes + 8 padding bytes):
+
+```kotlin
+preprocess {
+    image {
+        // ...
+        vdcCharset {
+            output = file("build/generated/charset-vdc.bin")
+        }
+    }
+}
+```
+
+### Automated Tests (`128spec`)
+
+The `test` task runs `*.spec.asm` files written with `128spec` (compatible with `64spec`) on VICE `x128`. Avoid underscores (`_`) in spec filenames, as VICE `fsdevice` maps them to `¤` in PETSCII output filenames.
+
 ## Status
 
 See [PORTING_C128.md](PORTING_C128.md) for the porting roadmap, compatibility notes, and progress log.

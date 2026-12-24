@@ -75,7 +75,7 @@ class AssemblyConfigMapperTest :
         val config =
             AssemblyConfig(
                 includePaths = listOf("lib1", "lib2", "nonexistent"),
-                defines = mapOf("DEBUG" to "1", "PLATFORM" to "C64", "EMPTY" to ""),
+                defines = mapOf("DEBUG" to "1", "PLATFORM" to "C128", "EMPTY" to ""),
                 outputFormat = OutputFormat.BIN)
 
         val sourceFile = File(tempDir, "main.asm")
@@ -91,7 +91,7 @@ class AssemblyConfigMapperTest :
 
           And("it should split defines correctly") {
             command.defines shouldContainExactly listOf("DEBUG", "PLATFORM", "EMPTY")
-            command.values shouldBe mapOf("DEBUG" to "1", "PLATFORM" to "C64")
+            command.values shouldBe mapOf("DEBUG" to "1", "PLATFORM" to "C128")
           }
 
           And("it should use correct output format") {

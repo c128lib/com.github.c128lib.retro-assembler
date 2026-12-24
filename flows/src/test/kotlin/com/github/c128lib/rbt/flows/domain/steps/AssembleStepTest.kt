@@ -185,7 +185,7 @@ class AssembleStepTest :
 
         val config =
             AssemblyConfig(
-                defines = mapOf("PLATFORM" to "C64", "DEBUG" to ""),
+                defines = mapOf("PLATFORM" to "C128", "DEBUG" to ""),
                 includePaths = listOf("lib"),
                 outputFormat = OutputFormat.BIN)
 
@@ -223,7 +223,7 @@ class AssembleStepTest :
 
             mainCommand.defines shouldContain "PLATFORM"
             mainCommand.defines shouldContain "DEBUG"
-            mainCommand.values shouldBe mapOf("PLATFORM" to "C64")
+            mainCommand.values shouldBe mapOf("PLATFORM" to "C128")
 
             mainCommand.libDirs shouldHaveSize 1
             mainCommand.libDirs.first().name shouldBe "lib"
