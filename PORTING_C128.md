@@ -5,7 +5,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - **Plugin di origine**: `com.github.c64lib.retro-assembler` (`v1.8.0`)
 - **Plugin target**: `io.github.c128lib.retro-assembler`
 - **Architettura**: esagonale (ports & adapters), Kotlin + Gradle
-- **Stato attuale**: Fase 0, Fase 1, Fase 2 (escluso multi-CPU/Z80), debito tecnico, documentazione e CI completati; `0.1.0` inviato al Gradle Plugin Portal
+- **Stato attuale**: Porting C128 completato (Fase 0, Fase 1, Fase 2 incluso `CpuType.Z80`/valutazione multi-CPU, debito tecnico, documentazione, CI); `0.1.0` inviato al Gradle Plugin Portal
 
 ---
 
@@ -88,7 +88,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 - [x] **DSL dedicata a `x128`**: aggiunto blocco `x128 { ... }` in `RetroAssemblerPluginExtension` (`X128Extension`) ed enum `X128Columns`, `VdcMemorySize`, `VideoStandard` in `shared/domain`: `columns` (`-40col`/`-80col`), `go64` (`-go64`/`+go64`), `fullRamBanks` (`-c128fullbanks`/`+c128fullbanks`), `vdcMemory` (`-VDC16KB`/`-VDC64KB`), `videoStandard` (`-pal`/`-ntsc`), `model` (`-model`), `extraArgs`. Aggiunto `RunTestOnViceAdapterTest`.
 - [x] **Supporto asset VDC (80 colonne)**: aggiunto `VdcCharsetWriter` (layout VDC 16 byte per cella: 8 byte bitmap + 8 byte padding), `WriteMethod.VDC_CHARSET`, DSL `vdcCharset { output = ... }` in `ImageTransformationExtension` e wiring in `ProcessImage` / `RetroAssemblerPlugin`. Aggiunto `VdcCharsetWriterTest`.
 - [x] **Rinomina semantica writer VIC-II**: rinominati `C64CharsetWriter` → `Vic2CharsetWriter` e `C64SpriteWriter` → `Vic2SpriteWriter` (con relativi test e messaggi di errore VIC-II).
-- [ ] **Supporto multi-CPU / assembler aggiuntivi**: valutare se aggiungere un modulo `compilers/<z80>` sfruttando l'architettura esagonale.
+- [x] **Supporto multi-CPU / assembler aggiuntivi**: aggiunto `CpuType.Z80` in `flows/domain/config/ProcessorConfig.kt` e documentata la valutazione architetturale per un futuro modulo `compilers/<z80>` (vedi sezione 4.1).
 
 ---
 
@@ -108,6 +108,21 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 - Un **fork dedicato** (`io.github.c128lib.retro-assembler`) ha pieno senso se il plugin evolverà con funzionalità specifiche del Commodore 128 (es. `128spec`, VDC 80 colonne, opzioni `x128`/MMU, eventuale toolchain Z80).
 - Se invece l'obiettivo rimane limitato al cambio di default (`x64sc` → `x128`) e rebranding, va tenuto presente il costo di manutenzione nel tempo per riallineare bugfix e aggiornamenti Gradle dal repository `c64lib`.
 
+### 4.1 Valutazione supporto multi-CPU / Z80
+
+Il Commodore 128 include anche una CPU **Zilog Z80** oltre al MOS 8502. L'architettura esagonale del repository permette di aggiungere un futuro assembler Z80 senza impattare `compilers/kickass`:
+
+- **Stato attuale**: aggiunto `CpuType.Z80` in `flows/src/main/kotlin/com/github/c128lib/rbt/flows/domain/config/ProcessorConfig.kt` (usabile nella DSL `flows` tramite `cpu = CpuType.Z80`).
+- **Struttura prevista per un futuro modulo `compilers/<z80>`**:
+  - `compilers/<z80>/` (`domain` + `usecase` + porte `AssemblePort` / eventuali download)
+  - `compilers/<z80>/adapters/in/gradle/` (task Gradle dedicati)
+  - `compilers/<z80>/adapters/out/gradle/` (esecuzione binario CLI)
+  - Registrazione in `settings.gradle.kts` e come dipendenza `compileOnly` in `infra/gradle/build.gradle.kts` (per evitare `ClassNotFoundError` a runtime nel JAR del plugin).
+- **Assembler candidati da valutare in futuro** (non ancora fissato):
+  - `sjasmplus` — diffuso, binario singolo, sintassi ricca per Z80.
+  - `z88dk` / `z80asm` — toolchain completa orientata anche a CP/M e target C128.
+  - `vasm` (`vasmz80_oldstyle` / `std`) — portabile e ben supportato.
+
 ---
 
 ## 5. Registro avanzamento
@@ -126,3 +141,4 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 | 2026-12-23 | Pulizia residui rebranding (punto 3) | Completata | Riallineati package/import `processors/spritepad` (`com.c64lib` → `com.c128lib`), rinominato modulo `testing/64spec` → `testing/128spec` (`a128spec`, `Run128SpecTestUseCase`), aggiunto `CpuType.MOS8502` e aggiornati `ImageTask.kt`/`FlowDsl.kt`, aggiunti `*.kt`/`*.kts text eol=lf` in `.gitattributes`; `test :infra:gradle:jar` verde (150 task) |
 | 2026-12-23 | Aggiornamento documentazione (punto 2) | Completata | Aggiornati `CHANGES.adoc` (nuova sezione `0.1.0`), `CLAUDE.md`, `doc/concept/_04_requirements.adoc` e `doc/index.adoc` (`x128`, `128spec`, DSL `x128 { ... }`, `c128lib`) |
 | 2026-12-23 | CI GitHub Actions e invio al Plugin Portal | Completata | Sostituito `.travis.yml` con `.github/workflows/ci.yml` (JDK 11/17/21) e `publish.yml`; migrati `group` e plugin `id` da `com.github.c128lib` a `io.github.c128lib` (policy Gradle Plugin Portal); eseguito `:infra:gradle:publishPlugins` (`0.1.0` inviato per approvazione) |
+| 2026-12-24 | Cleanup Fase 3, fix CI `gradlew` e preparazione Z80 | Completata | Aggiornati test `flows` (`C64` → `C128`), `doc/index.adoc` e `doc/concept/_04_requirements.adoc`; impostato bit eseguibile `+x` su `gradlew` per GitHub Actions (`54ed4a4`); aggiunto `CpuType.Z80` e valutazione architetturale multi-CPU (sezione 4.1) |

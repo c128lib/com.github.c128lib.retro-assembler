@@ -105,7 +105,8 @@ enum class CpuType {
   MOS6502,
   MOS6510,
   MOS65C02,
-  MOS8502
+  MOS8502,
+  Z80
 }
 
 enum class AssemblyOptimization {
