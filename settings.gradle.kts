@@ -22,6 +22,11 @@ include(":compilers:kickass:adapters:in:gradle")
 include(":compilers:kickass:adapters:out:gradle")
 include(":compilers:kickass:adapters:out:filedownload")
 
+include(":compilers:sjasmplus")
+include(":compilers:sjasmplus:adapters:in:gradle")
+include(":compilers:sjasmplus:adapters:out:gradle")
+include(":compilers:sjasmplus:adapters:out:filedownload")
+
 include(":emulators:vice")
 include(":emulators:vice:adapters:out:gradle")
 

@@ -41,6 +41,15 @@ import com.github.c128lib.rbt.compilers.kickass.usecase.CleanBuildArtefactsUseCa
 import com.github.c128lib.rbt.compilers.kickass.usecase.DownloadKickAssemblerUseCase
 import com.github.c128lib.rbt.compilers.kickass.usecase.KickAssembleSpecUseCase
 import com.github.c128lib.rbt.compilers.kickass.usecase.KickAssembleUseCase
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.`in`.gradle.AssembleZ80
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.`in`.gradle.ResolveSjasmPlus
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.out.filedownload.DownloadSjasmPlusAdapter
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.out.gradle.ReadVersionAdapter as ReadSjasmPlusVersionAdapter
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.out.gradle.SaveVersionAdapter as SaveSjasmPlusVersionAdapter
+import com.github.c128lib.rbt.compilers.sjasmplus.adapters.out.gradle.SjasmPlusAssembleAdapter
+import com.github.c128lib.rbt.compilers.sjasmplus.domain.SjasmPlusSettings
+import com.github.c128lib.rbt.compilers.sjasmplus.usecase.DownloadSjasmPlusUseCase
+import com.github.c128lib.rbt.compilers.sjasmplus.usecase.SjasmPlusAssembleUseCase
 import com.github.c128lib.rbt.dependencies.adapters.`in`.gradle.DownloadDependencies
 import com.github.c128lib.rbt.dependencies.adapters.out.gradle.DownloadDependencyAdapter
 import com.github.c128lib.rbt.dependencies.adapters.out.gradle.ReadDependencyVersionAdapter
@@ -72,6 +81,7 @@ import com.github.c128lib.rbt.shared.domain.SemVer
 import com.github.c128lib.rbt.shared.filedownload.FileDownloader
 import com.github.c128lib.rbt.shared.gradle.TASK_ASM
 import com.github.c128lib.rbt.shared.gradle.TASK_ASM_SPEC
+import com.github.c128lib.rbt.shared.gradle.TASK_ASM_Z80
 import com.github.c128lib.rbt.shared.gradle.TASK_BUILD
 import com.github.c128lib.rbt.shared.gradle.TASK_CHARPAD
 import com.github.c128lib.rbt.shared.gradle.TASK_CLEAN
@@ -80,6 +90,7 @@ import com.github.c128lib.rbt.shared.gradle.TASK_GOATTRACKER
 import com.github.c128lib.rbt.shared.gradle.TASK_IMAGE
 import com.github.c128lib.rbt.shared.gradle.TASK_PREPROCESS
 import com.github.c128lib.rbt.shared.gradle.TASK_RESOLVE_DEV_DEPENDENCIES
+import com.github.c128lib.rbt.shared.gradle.TASK_RESOLVE_SJASMPLUS
 import com.github.c128lib.rbt.shared.gradle.TASK_SPRITEPAD
 import com.github.c128lib.rbt.shared.gradle.TASK_TEST
 import com.github.c128lib.rbt.shared.gradle.dsl.EXTENSION_DSL_NAME
@@ -160,50 +171,93 @@ class RetroAssemblerPlugin : Plugin<Project> {
 
       preprocess.dependsOn(charpad, spritepad, goattracker, image)
 
-      // TODO Somehow, the ResolveDevDeps should give the settings. How!?
-      val settings =
-          KickAssemblerSettings(
-              File("${extension.workDir}/asms/ka/${extension.dialectVersion}/KickAss.jar"),
-              SemVer.fromString(extension.dialectVersion))
-
-      // sources
-      val assemble =
-          project.tasks.create(TASK_ASM, Assemble::class.java) { task ->
-            task.extension = extension
-            task.kickAssembleUseCase = KickAssembleUseCase(KickAssembleAdapter(project, settings))
-          }
-      assemble.dependsOn(resolveDevDeps, downloadDependencies, preprocess)
-
       project.tasks.create(TASK_CLEAN, Clean::class.java) { task ->
         task.extension = extension
         task.cleanBuildArtefactsUseCase = CleanBuildArtefactsUseCase(DeleteFilesAdapter(project))
       }
 
-      // spec
-      val assembleSpec =
-          project.tasks.create(TASK_ASM_SPEC, AssembleSpec::class.java) { task ->
+      val kickAssVersion = SemVer.fromStringOrNull(extension.dialectVersion)
+      val hasZ80Sources = extension.sjasmplus.srcDirs.isNotEmpty()
+      if (kickAssVersion == null && !hasZ80Sources) {
+        SemVer.fromString(extension.dialectVersion)
+      }
+
+      // z80 (sjasmplus)
+      val resolveSjasmPlus =
+          project.tasks.create(TASK_RESOLVE_SJASMPLUS, ResolveSjasmPlus::class.java) { task ->
             task.extension = extension
-            task.kickAssembleSpecUseCase =
-                KickAssembleSpecUseCase(KickAssembleSpecAdapter(project, settings))
+            task.downloadSjasmPlusUseCase =
+                DownloadSjasmPlusUseCase(
+                    DownloadSjasmPlusAdapter(project, FileDownloader()),
+                    ReadSjasmPlusVersionAdapter(project),
+                    SaveSjasmPlusVersionAdapter(project))
           }
-      assembleSpec.dependsOn(resolveDevDeps, downloadDependencies)
-      val runSpec =
-          project.tasks.create(TASK_TEST, Test::class.java) { task ->
+      val sjasmPlusExecutable =
+          extension.sjasmplus.executable?.takeIf { it.isNotBlank() }
+              ?: project
+                  .file(
+                      DownloadSjasmPlusUseCase.executablePath(
+                          extension.workDir, extension.sjasmplus.version))
+                  .absolutePath
+      val sjasmPlusSettings =
+          SjasmPlusSettings(
+              executable = sjasmPlusExecutable,
+              version = SemVer.fromStringOrNull(extension.sjasmplus.version),
+              extraArgs = extension.sjasmplus.extraArgs)
+      val assembleZ80 =
+          project.tasks.create(TASK_ASM_Z80, AssembleZ80::class.java) { task ->
             task.extension = extension
-            task.run128SpecTestUseCase =
-                Run128SpecTestUseCase(RunTestOnViceUseCase(RunTestOnViceAdapter(project, extension)))
+            task.sjasmPlusAssembleUseCase =
+                SjasmPlusAssembleUseCase(SjasmPlusAssembleAdapter(project, sjasmPlusSettings))
           }
-      runSpec.dependsOn(assembleSpec)
+      assembleZ80.dependsOn(resolveSjasmPlus, downloadDependencies)
 
       // build
       val build = project.tasks.create(TASK_BUILD, Build::class.java)
-      build.dependsOn(assemble, runSpec)
+      if (hasZ80Sources) {
+        build.dependsOn(assembleZ80)
+      }
 
-      // Create KickAssembleUseCase for flow tasks that contain AssembleSteps
-      val kickAssembleUseCase = KickAssembleUseCase(KickAssembleAdapter(project, settings))
+      if (kickAssVersion != null) {
+        // TODO Somehow, the ResolveDevDeps should give the settings. How!?
+        val settings =
+            KickAssemblerSettings(
+                File("${extension.workDir}/asms/ka/${extension.dialectVersion}/KickAss.jar"),
+                kickAssVersion)
 
-      // Register generated flow tasks leveraging Gradle parallelization with dependency injection
-      FlowTasksGenerator(project, flowsExtension.getFlows(), kickAssembleUseCase).registerTasks()
+        // sources
+        val assemble =
+            project.tasks.create(TASK_ASM, Assemble::class.java) { task ->
+              task.extension = extension
+              task.kickAssembleUseCase = KickAssembleUseCase(KickAssembleAdapter(project, settings))
+            }
+        assemble.dependsOn(resolveDevDeps, downloadDependencies, preprocess)
+
+        // spec
+        val assembleSpec =
+            project.tasks.create(TASK_ASM_SPEC, AssembleSpec::class.java) { task ->
+              task.extension = extension
+              task.kickAssembleSpecUseCase =
+                  KickAssembleSpecUseCase(KickAssembleSpecAdapter(project, settings))
+            }
+        assembleSpec.dependsOn(resolveDevDeps, downloadDependencies)
+        val runSpec =
+            project.tasks.create(TASK_TEST, Test::class.java) { task ->
+              task.extension = extension
+              task.run128SpecTestUseCase =
+                  Run128SpecTestUseCase(
+                      RunTestOnViceUseCase(RunTestOnViceAdapter(project, extension)))
+            }
+        runSpec.dependsOn(assembleSpec)
+
+        build.dependsOn(assemble, runSpec)
+
+        // Create KickAssembleUseCase for flow tasks that contain AssembleSteps
+        val kickAssembleUseCase = KickAssembleUseCase(KickAssembleAdapter(project, settings))
+
+        // Register generated flow tasks leveraging Gradle parallelization with dependency injection
+        FlowTasksGenerator(project, flowsExtension.getFlows(), kickAssembleUseCase).registerTasks()
+      }
 
       if (project.defaultTasks.isEmpty()) {
         project.defaultTasks.add(TASK_BUILD)

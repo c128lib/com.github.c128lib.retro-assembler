@@ -85,6 +85,11 @@ dependencies {
     compileOnly(project(":compilers:kickass:adapters:out:gradle"))
     compileOnly(project(":compilers:kickass:adapters:out:filedownload"))
 
+    compileOnly(project(":compilers:sjasmplus"))
+    compileOnly(project(":compilers:sjasmplus:adapters:in:gradle"))
+    compileOnly(project(":compilers:sjasmplus:adapters:out:gradle"))
+    compileOnly(project(":compilers:sjasmplus:adapters:out:filedownload"))
+
     compileOnly(project(":flows:"))
     compileOnly(project(":flows:adapters:in:gradle"))
     compileOnly(project(":flows:adapters:out:gradle"))
