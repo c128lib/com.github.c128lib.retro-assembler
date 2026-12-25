@@ -52,6 +52,7 @@ open class RetroAssemblerPluginExtension {
   var viceHeadless = true
   var viceAutostartPrgMode = AutostartPrgMode.VIRTUAL_FS
   val x128 = X128Extension()
+  val sjasmplus = SjasmPlusExtension()
   var specDirs = arrayOf("spec")
   var specIncludes: Array<String> = arrayOf("**/*.spec.asm")
   var values: Map<String, String> = mapOf()
@@ -69,5 +70,9 @@ open class RetroAssemblerPluginExtension {
 
   fun x128(action: Action<X128Extension>) {
     action.execute(x128)
+  }
+
+  fun sjasmplus(action: Action<SjasmPlusExtension>) {
+    action.execute(sjasmplus)
   }
 }

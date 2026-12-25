@@ -48,3 +48,7 @@ const val TASK_GOATTRACKER = "goattracker"
 const val TASK_IMAGE = "image"
 
 const val TASK_PREPROCESS = "preprocess"
+
+const val TASK_RESOLVE_SJASMPLUS = "resolveSjasmPlus"
+
+const val TASK_ASM_Z80 = "asmZ80"
