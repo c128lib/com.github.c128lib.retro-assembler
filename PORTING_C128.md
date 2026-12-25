@@ -14,6 +14,7 @@ Documento di riferimento per tracciare il porting del plugin Gradle [c64lib/grad
 | Modulo / Dominio | Stato | Note |
 | :--- | :--- | :--- |
 | `compilers/kickass` | Compatibile | `KickAssembleAdapter` e `CommandLineBuilder` usano flag standard (`-libdir`, `-define`, `-o`, `-odir`, `-binfile`, `-vicesymbols`). Nessuna logica C64-specifica. |
+| `compilers/sjasmplus` | Completato (branch `feat/z80-sjasmplus`) | Modulo Z80 con architettura esagonale (`SjasmPlusAssembleUseCase`, `DownloadSjasmPlusUseCase`), DSL `retroProject { sjasmplus { ... } }`, task `resolveSjasmPlus`/`asmZ80` e supporto progetti Z80-only senza `dialectVersion`. |
 | `dependencies` | Compatibile | `ResolveGitHubDependencyUseCase` scarica archivi generici `https://github.com/{name}/archive/{version}.tar.gz`, quindi supporta già repository `c128lib/*`. |
 | `processors/charpad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
 | `processors/spritepad` | Compatibile | Formato legato al VIC-II (40 colonne, compatibile C64/C128). |
@@ -112,7 +113,7 @@ Elementi rilevati nel repository attuale che potrebbero convenire sistemare dura
 
 Il Commodore 128 include anche una CPU **Zilog Z80** oltre al MOS 8502. L'architettura esagonale del repository permette di aggiungere un futuro assembler Z80 senza impattare `compilers/kickass`:
 
-- **Stato attuale**: aggiunto `CpuType.Z80` in `flows/src/main/kotlin/com/github/c128lib/rbt/flows/domain/config/ProcessorConfig.kt` (usabile nella DSL `flows` tramite `cpu = CpuType.Z80`).
+- **Stato attuale**: Implementato modulo `compilers/sjasmplus` (Z80) con DSL `sjasmplus { ... }`, download automatico Windows / eseguibile locale configurabile, task `resolveSjasmPlus` e `asmZ80`, supporto progetti Z80-only senza `dialectVersion`, test unitari e verifica E2E (`55c28e5`).
 - **Struttura prevista per un futuro modulo `compilers/<z80>`**:
   - `compilers/<z80>/` (`domain` + `usecase` + porte `AssemblePort` / eventuali download)
   - `compilers/<z80>/adapters/in/gradle/` (task Gradle dedicati)
@@ -143,3 +144,4 @@ Il Commodore 128 include anche una CPU **Zilog Z80** oltre al MOS 8502. L'archit
 | 2026-12-23 | CI GitHub Actions e invio al Plugin Portal | Completata | Sostituito `.travis.yml` con `.github/workflows/ci.yml` (JDK 11/17/21) e `publish.yml`; migrati `group` e plugin `id` da `com.github.c128lib` a `io.github.c128lib` (policy Gradle Plugin Portal); eseguito `:infra:gradle:publishPlugins` (`0.1.0` inviato per approvazione) |
 | 2026-12-24 | Cleanup Fase 3, fix CI `gradlew` e preparazione Z80 | Completata | Aggiornati test `flows` (`C64` → `C128`), `doc/index.adoc` e `doc/concept/_04_requirements.adoc`; impostato bit eseguibile `+x` su `gradlew` per GitHub Actions (`54ed4a4`); aggiunto `CpuType.Z80` e valutazione architetturale multi-CPU (sezione 4.1) |
 | 2026-12-24 | Verifica CI e smoke test finale `io.github.c128lib.retro-assembler` | Completata | CI GitHub Actions verde su `71cd2b6` (JDK 11/17/21); pubblicato `:infra:gradle:publishToMavenLocal` (`0.1.0`, `BUILD SUCCESSFUL`) ed eseguito smoke test consumer con `id("io.github.c128lib.retro-assembler") version "0.1.0"`, DSL `x128 { ... }`, default `x128` e `128spec` (`qs03-passing.spec.asm`) → `ALL TESTS PASSED: (1/1)`, `BUILD SUCCESSFUL in 16s`. Corretto package `AssemblerType` in `README.md`. In attesa di approvazione `0.1.0` sul Gradle Plugin Portal |
+| 2026-12-25 | Modulo Z80 `compilers/sjasmplus` (branch `feat/z80-sjasmplus`) | Completata | Aggiunti modulo `compilers/sjasmplus` (domain, usecase, adapter `in/gradle`, `out/gradle`, `out/filedownload`), DSL `sjasmplus { ... }`, task `resolveSjasmPlus`/`asmZ80`, test unitari e supporto progetti Z80-only senza `dialectVersion` (`55c28e5`). E2E consumer `z80-e2e` su `sjasmplus` `1.20.3` (download automatico + assemble) → `hello.bin` `3E 42 06 55 C9`, `hello.sym` `start: EQU 0x00001000`, `BUILD SUCCESSFUL in 32s` |

@@ -4,7 +4,7 @@
 
 This is a Gradle plugin forked from [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) for building Assembly projects targeting the **Commodore 128** (MOS 8502 / 65xx family).
 
-Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) as the ASM dialect and uses VICE `x128` as the default emulator executable.
+Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) for MOS 8502 / 65xx, [sjasmplus](https://github.com/z00m128/sjasmplus) for Z80, and uses VICE `x128` as the default emulator executable.
 
 Plugin ID: `io.github.c128lib.retro-assembler`
 
@@ -48,6 +48,30 @@ preprocess {
     }
 }
 ```
+
+### Z80 Assembly (`sjasmplus`)
+
+You can assemble Z80 source files alongside MOS 8502 code or in a standalone Z80-only project (without setting `dialectVersion`):
+
+```kotlin
+retroProject {
+    sjasmplus {
+        srcDirs = arrayOf("src/z80")
+        outputDir = "build/z80"
+        // version = "1.20.3"
+        // executable = "/path/to/sjasmplus" // required on non-Windows unless downloadUrl is set
+        // downloadUrl = "https://example.org/sjasmplus.zip"
+        generateSymbols = true
+        generateListing = true
+        defines = arrayOf("DEBUG")
+        values = mapOf("LOAD_ADDR" to "0x1000")
+    }
+}
+```
+
+Tasks:
+- `resolveSjasmPlus`: downloads `sjasmplus` automatically on Windows (or from `downloadUrl`) when `executable` is not configured.
+- `asmZ80`: assembles configured Z80 source files into `.bin` (plus optional `.sym` and `.lst`). Included in `build` whenever `sjasmplus.srcDirs` is non-empty.
 
 ### Automated Tests (`128spec`)
 
