@@ -81,7 +81,11 @@ The `test` task runs `*.spec.asm` files written with `128spec` (compatible with 
 
 See [PORTING_C128.md](PORTING_C128.md) for the porting roadmap, compatibility notes, and progress log.
 
-## Upstream Documentation
+## Documentation
+
+The documentation (deployed via GitHub Pages) is available at:
+
+https://c128lib.github.io/com.github.c128lib.retro-assembler/
 
 The original upstream documentation (c64lib) is available at:
 

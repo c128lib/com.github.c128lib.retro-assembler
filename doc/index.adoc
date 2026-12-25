@@ -17,7 +17,7 @@ It is implemented as a Gradle plugin forked from `c64lib/gradle-retro-assembler-
 Gradle is a universal build tool that is used for automation in IT industry.
 It supports Java ecosystem out of the box but is also extensible via plugin system.
 
-This plugin supports Commodore 128 output and KickAssembler, defaulting to VICE `x128`.
+This plugin supports Commodore 128 output with KickAssembler (MOS 8502 / 65xx) and `sjasmplus` (Z80), defaulting to VICE `x128`.
 
 This is an open source project hosted on https://github.com/c128lib/com.github.c128lib.retro-assembler[GitHub].
 In case of any problems when working with the plugin, don't hesitate to create an https://github.com/c128lib/com.github.c128lib.retro-assembler/issues[issue].
@@ -118,7 +118,7 @@ retroProject {
 You can of course adjust all values inside `retroProject` to your needs.
 
 As you can see you don't have to download Retro Assembler Plugin, it will be automatically downloaded and used once `gradle` command is run.
-The plugin ID is `io.github.c128lib.retro-assembler` (Gradle Plugins portal publication pending).
+The plugin ID is `io.github.c128lib.retro-assembler`.
 
 === Launching your build
 There are two core tasks that can be used from command line:
@@ -181,7 +181,7 @@ retroProject {
 
 The minimal amount of information you have to provide is:
 
-dialect:: A type of assembler that you want to use (currently only `KickAssembler` is supported).
+dialect:: A type of assembler that you want to use (currently `KickAssembler` is supported for MOS 8502 / 65xx; for Z80 see <<Z80 Assembly (`sjasmplus`)>>).
 dialectVersion:: A version of the selected assembler you want to use. For KickAssembler, see https://github.com/c64lib/asm-ka/releases for list of all available versions.
 
 In this setup, the tool will assemble all files with `asm` extension located in project directory and all subdirectories.
@@ -408,6 +408,32 @@ retroProject {
 ----
 
 By default, `x128` is used and currently only Vice 3.7 or above are supported.
+
+== Z80 Assembly (`sjasmplus`)
+
+You can assemble Z80 source files alongside MOS 8502 code or in a standalone Z80-only project (without setting `dialectVersion`):
+
+[source,kotlin]
+----
+retroProject {
+    sjasmplus {
+        srcDirs = arrayOf("src/z80")
+        outputDir = "build/z80"
+        // version = "1.20.3"
+        // executable = "/path/to/sjasmplus" // required on non-Windows unless downloadUrl is set
+        // downloadUrl = "https://example.org/sjasmplus.zip"
+        generateSymbols = true
+        generateListing = true
+        defines = arrayOf("DEBUG")
+        values = mapOf("LOAD_ADDR" to "0x1000")
+    }
+}
+----
+
+Tasks:
+
+* `resolveSjasmPlus` -- downloads `sjasmplus` automatically on Windows (or from `downloadUrl`) when `executable` is not configured.
+* `asmZ80` -- assembles configured Z80 source files into `.bin` (plus optional `.sym` and `.lst`). Included in `build` whenever `sjasmplus.srcDirs` is non-empty.
 
 == Processors
 
