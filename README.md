@@ -2,13 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This is a Gradle plugin forked from [c64lib/gradle-retro-assembler-plugin](https://github.com/c64lib/gradle-retro-assembler-plugin) for building Assembly projects targeting the **Commodore 128** (MOS 8502 / 65xx family).
+A Gradle plugin for building Assembly projects targeting the **Commodore 128** (MOS 8502 / 65xx and Z80).
 
 Currently, the plugin supports [Kick Assembler](http://theweb.dk/KickAssembler/Main.html#frontpage) for MOS 8502 / 65xx, [sjasmplus](https://github.com/z00m128/sjasmplus) for Z80, and uses VICE `x128` as the default emulator executable.
 
 Plugin ID: `io.github.c128lib.retro-assembler`
 
-Kick Assembler is still downloaded from `https://github.com/c64lib/asm-ka/releases/download/{version}/KickAss.jar`.
+Kick Assembler is downloaded from `https://github.com/c64lib/asm-ka/releases/download/{version}/KickAss.jar`.
 
 ## Quick Start (Commodore 128)
 
@@ -20,7 +20,7 @@ plugins {
 retroProject {
     dialect = com.github.c128lib.retroassembler.domain.AssemblerType.KickAssembler
     // viceExecutable defaults to "x128"
-    // spec = ... // 128spec / 64spec compatible tests
+    // spec = ... // 128spec tests
 
     x128 {
         columns = com.github.c128lib.rbt.shared.domain.X128Columns.COL_80
@@ -75,7 +75,7 @@ Tasks:
 
 ### Automated Tests (`128spec`)
 
-The `test` task runs `*.spec.asm` files written with `128spec` (compatible with `64spec`) on VICE `x128`. Avoid underscores (`_`) in spec filenames, as VICE `fsdevice` maps them to `¤` in PETSCII output filenames.
+The `test` task runs `*.spec.asm` files written with `128spec` on VICE `x128`. Avoid underscores (`_`) in spec filenames, as VICE `fsdevice` maps them to `¤` in PETSCII output filenames.
 
 ## Status
 
@@ -86,7 +86,3 @@ See [PORTING_C128.md](PORTING_C128.md) for the porting roadmap, compatibility no
 The documentation (deployed via GitHub Pages) is available at:
 
 https://c128lib.github.io/com.github.c128lib.retro-assembler/
-
-The original upstream documentation (c64lib) is available at:
-
-https://c64lib.github.io/gradle-retro-assembler-plugin/

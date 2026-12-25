@@ -38,7 +38,7 @@ import org.gradle.api.tasks.util.PatternSet
 open class Test : DefaultTask() {
 
   init {
-    description = "Run tests written with 128spec (compatible with 64spec)"
+    description = "Run tests written with 128spec"
     group = GROUP_BUILD
   }
 

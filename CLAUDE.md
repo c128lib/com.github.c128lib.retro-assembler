@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Gradle Retro Assembler Plugin (Commodore 128) is a Gradle plugin forked from `c64lib/gradle-retro-assembler-plugin` that adds capability for building Assembly projects for the Commodore 128 (MOS 8502 / 65xx family of microprocessors). Currently supports Kick Assembler as the ASM dialect and defaults to VICE `x128`.
+Gradle Retro Assembler Plugin (Commodore 128) is a Gradle plugin for building Assembly projects for the Commodore 128 (MOS 8502 / 65xx and Z80). Currently supports Kick Assembler (MOS 8502 / 65xx) and `sjasmplus` (Z80), and defaults to VICE `x128`.
 
 Plugin ID: `io.github.c128lib.retro-assembler`
 
@@ -39,10 +39,10 @@ This project uses **Hexagonal Architecture** (Ports and Adapters pattern).
 
 The project is organized by business domains at the top level:
 
-- **compilers**: Compiles source files into binary files (currently Kick Assembler)
+- **compilers**: Compiles source files into binary files (`kickass` for MOS 8502 / 65xx, `sjasmplus` for Z80)
 - **dependencies**: Manages external dependencies (libraries downloaded from internet)
 - **emulators**: Emulates hardware (VICE emulator) for automated testing
-- **testing**: Supports automated testing (128spec framework, formerly 64spec)
+- **testing**: Supports automated testing (`128spec` framework)
 - **processors**: Processes asset files (graphics, music) for use in source files
   - **charpad**: Processes CharPad files for graphical assets
   - **spritepad**: Processes SpritePad files for graphical assets

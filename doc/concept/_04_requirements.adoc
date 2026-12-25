@@ -29,7 +29,7 @@ The following tools are only required if you use the corresponding processors:
 
 ==== VICE Emulator
 
-Required for running KickAssembler-based unit tests using the 128spec framework (compatible with 64spec).
+Required for running KickAssembler-based unit tests using the 128spec framework.
 
 Version:: 3.7 or higher
 Installation:: Available at https://vice-emu.sourceforge.io/
@@ -45,7 +45,7 @@ Usage:: Used with `commandStep` in Pipeline DSL or custom build scripts
 
 ==== GoatTracker 2
 
-Music editor and SID file generator for Commodore 64/128 sound compositions.
+Music editor and SID file generator for Commodore 128 sound compositions.
 
 Version:: 2.x (latest recommended)
 Installation:: Available at https://www.jammer2000.co.uk/goat/
@@ -119,17 +119,5 @@ Data compression processors such as Exomizer that reduce program size.
 
 == CI/CD Requirements
 
-For continuous integration environments (GitHub Actions, CircleCI, TravisCI), additional tools may be available:
-
-=== CircleCI
-
-The legacy upstream Docker image `maciejmalecki/c64libci:0.1.7` (from `c64lib`) includes:
-
-* Java 11+
-* Gradle
-* KickAssembler
-* VICE 3.x
-* GoatTracker 2
-* Exomizer
-
-No additional setup required when using this image.
+This repository runs continuous integration on GitHub Actions (`.github/workflows/ci.yml`) with Temurin JDK 11, 17, and 21.
+Documentation is built and deployed via `.github/workflows/pages.yml`.

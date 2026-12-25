@@ -6,13 +6,11 @@
 :source-highlighter: highlight.js
 :highlightjs-languages: assembly,kotlin,groovy,bash,yaml
 :stem: latexmath
-:docinfo:
 :actualKickAssVersion: 5.25
-:actualDockerVersion: 0.1.7
 :actualPluginVersion: 0.1.0
 
 Retro Build Tool brings automation to the Commodore 128 (C128) software building process.
-It is implemented as a Gradle plugin forked from `c64lib/gradle-retro-assembler-plugin` (`1.8.0`).
+It is implemented as a Gradle plugin for Commodore 128 development.
 
 Gradle is a universal build tool that is used for automation in IT industry.
 It supports Java ecosystem out of the box but is also extensible via plugin system.
@@ -37,11 +35,6 @@ It would be then sufficient to enter project directory and type:
 ----
 gradlew build
 ----
-
-You can use the following projects for reference:
-
-* https://github.com/maciejmalecki/trex64[]
-* https://github.com/c64lib/ctm-viewer[]
 
 If the project does not use Gradle Wrapper, you have to install Gradle by yourself.
 It is pretty straightforward, you'll find instructions here: https://gradle.org/install/[].
@@ -70,7 +63,7 @@ This tool builds an abstraction layer around concrete tools and make the whole b
 
 [NOTE]
 ====
-*New in 1.8.0*: The Pipeline DSL is now available as an experimental feature for orchestrating complex build workflows.
+The Pipeline DSL is available as an experimental feature for orchestrating complex build workflows.
 See <<Pipeline DSL (Experimental)>> for more details.
 ====
 
@@ -89,7 +82,6 @@ It depends on some externally available commands (mostly for non-Java based tool
 * GoatTracker 2.
 
 These tools should be installed and available via `PATH` when running Retro Build Tool.
-The docker image used for Circle CI builds (see <<CircleCI>>) is already supporting all these tools.
 A complete list of external dependencies is presented on the next diagram.
 
 image::img/native-deps.png[]
@@ -314,19 +306,16 @@ This can be easily achieved with `libDirs` parameter.
 
 `libDirs`:: Provides array of directory locations where your libraries are downloaded; default value: `[]`.
 
-If you want to use `c64lib` (or compatible `c128lib`) ASM libraries and also use <<Charpad exports>> and <<Spritepad exports>> configured to use `build` directory as a output, use following snippet:
+If you want to use `c128lib` ASM libraries and also use <<Charpad exports>> and <<Spritepad exports>> configured to use `build` directory as an output, use the following snippet:
 
 [source,groovy,subs="attributes"]
 ----
 retroProject {
     dialect = "KickAssembler"
     dialectVersion = "{actualKickAssVersion}"
-    libDirs = [".ra/deps/c64lib", "build/charpad", "build/spritepad"]
+    libDirs = [".ra/deps/c128lib", "build/charpad", "build/spritepad"]
 
-    libFromGitHub("c64lib/common", "develop")
-    libFromGitHub("c64lib/chipset", "develop")
-    libFromGitHub("c64lib/text", "develop")
-    libFromGitHub("c64lib/copper64", "develop")
+    libFromGitHub("c128lib/128spec", "0.7.2")
 }
 ----
 
@@ -355,14 +344,14 @@ You just need to specify these dependencies inside your `retroProject` section:
 [source,groovy]
 ----
 retroProject {
-    libFromGitHub "c64lib/common", "1.0.0"
+    libFromGitHub "c128lib/128spec", "0.7.2"
 }
 ----
 
 Please note, that currently only GitHub is supported as a source for library releases.In future this will be extended.
 
 == Running Unit tests with 128spec
-Version 0.1.0 supports launching unit tests written in KickAssembler using `128spec` (compatible with `64spec`).
+Version 0.1.0 supports launching unit tests written in KickAssembler using `128spec`.
 In order to be able to do so, a Vice 3.7+ must be installed on a machine where tests will be launched.
 It is also assumed that `x128` command is available on the path.
 Also the 128spec library must be added to dependencies, as any other KickAssembler library:
@@ -558,7 +547,7 @@ The following elements can be specified (multiple times) under `outputs`:
 ===== Charset
 Outputs charset data out of the CTM file.
 Each character is defined by 8 bytes.
-The layout of the data follows the layout scheme of the VIC-II (C64/C128) character generator.
+The layout of the data follows the layout scheme of the VIC-II character generator.
 
 .Elements of charset output
 start:: Number of the first character to be exported (zero-based, default: 0).
@@ -1066,7 +1055,7 @@ Compile assembly source code with symbol generation support:
 assembleStep("main") {
     from("src/main.asm")
     to("build/output/main.prg")
-    cpu = CpuType.MOS6510
+    cpu = CpuType.MOS8502
     generateSymbols = true
     includePaths("lib/c128lib")
     define("VERSION", "1.0")
@@ -1076,7 +1065,7 @@ assembleStep("main") {
 Properties::
 - `from(path)` / `from(vararg paths)` - Input assembly file(s)
 - `to(path)` / `to(vararg paths)` - Output file(s)
-- `cpu` - CPU type (e.g., `CpuType.MOS6510`)
+- `cpu` - CPU type (e.g., `CpuType.MOS8502`, `CpuType.Z80`)
 - `generateSymbols` - Generate symbol files for debugging
 - `includePaths(paths...)` - Add include directories
 - `define(name, value)` - Define preprocessor symbols
@@ -1261,86 +1250,34 @@ flows {
 ----
 
 == Using continuous integration
-Gradle Retro Assembler Plugin can be used in CI builds launched in the Cloud.
-As for now two environments are supported: CircleCI (recommended) and TravisCI.
+Gradle Retro Assembler Plugin can be used in CI builds with GitHub Actions.
 
-=== CircleCI
-If you keep your project on `github`, it is very easy then to configure https://circleci.com/[] as your CI (Continuous Integration) environment.
-So, after each push to `GitHub`, a gradle build will be automatically launched there, and all your `asm` sources will be assembled with Kick Assembler.
-If you have any 128spec tests, they will be also launched there using GUI-Less Vice and their results will influence your build results.
+=== GitHub Actions
+This repository runs continuous integration via `.github/workflows/ci.yml` on JDK 11, 17, and 21.
+Make sure `gradlew` has executable permissions on Linux runners so `./gradlew` succeeds.
 
-If you break your code or break your tests, you will be then notified what's wrong.
-This will be all done automatically.
-In result your development speed will be increased as there will be an external "guard" that looks after your code stability.
-
-In order to be able to run your project on CircleCi, you have to add configuration file to your code repository.
-The file is named `config.yml` and must be located in `.circleci` directory located right
-in the root of your project.
-As for now the file should look similar to the example below:
-
-[source,yaml,subs="attributes"]
-----
-version: 2
-jobs:
-  build:
-    branches:
-      only:
-        - master
-        - develop
-    docker:
-      - image: maciejmalecki/c64libci:{actualDockerVersion}
-
-    working_directory: ~/repo
-
-    environment:
-      JVM_OPTS: -Xmx3200m
-      TERM: dumb
-
-    steps:
-      - checkout
-      - run: ./gradlew
-----
-
-
-You still can modify few things in this file:
-
-* if you want other branches to be built too, add them to the `branches/only` list
-* if you want to customize build options, i.e. skip tests, you have to modify last line of the file, i.e.: `- run ./gradlew -x test`
-
-You have to ensure, that `gradlew` launcher has executable rights on Linux machines, otherwise `run` command will fail.
-
-One thing you shouldn't modify is `docker/image` - the `maciejmalecki/c64libci:{actualDockerVersion}` is a dedicated image based on Debian Buster that has Java 11 and Vice 3.x preinstalled and is needed to run both KickAssembler and 128spec tests.
-Since version `0.1.5` also Goattracker and Exomizer are available on the image.
-
-=== TravisCI
-As for now it is not possible to install Vice 3.x on TravisCI due to outdated Linux images, so that 128spec tests are not working there.
-Remember to disable them with `-x` flag, i.e.:
-
-[source,bash]
-----
-gradlew build -x test
-----
-
-In order to enable building on TravisCI, you have to provide configuration file in your repository.
-The file is named `.travis.yml` and must be located in root of your project.
-The file should have following content:
+In your own Commodore 128 project repository, you can build and assemble with a workflow similar to:
 
 [source,yaml]
 ----
-language: asm
-sudo: false
-script:
-  - ./gradlew build -x test
-notifications:
-  email:
-    on_success: change
-    on_failure: change
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: gradle
+      - run: ./gradlew build -x test
 ----
 
-Travis integrates well with GitHub and builds can be easily activated for each repository
-hosted on GitHub.
-
-You have to ensure, that `gradlew` launcher has executable rights on Linux machines, otherwise `run` command will fail.
+If you have VICE (`x128`) installed on the runner, omit `-x test` to run `128spec` unit tests as well.
 
 include::../CHANGES.adoc[leveloffset=+1]
 
@@ -1348,24 +1285,8 @@ include::../CHANGES.adoc[leveloffset=+1]
 
 === How do we process your data
 
-This website is powered by AsciiDoctor and is hosted on GitHub/GitHub Pages.
+This website is powered by AsciiDoctor and is hosted on GitHub Pages.
 
-AsciiDoctor is not collecting or processing user data in any form.
+AsciiDoctor does not collect or process user data in any form.
 
-GitHub however, as any other hosting company, can have full insight in visitor data, like connecting IP addresses, visited pages, etc.
-Note that Github is not known to actively profile visitors.
-By using a VPN you can (try to) prevent this.
-
-=== Google Analytics
-
-This website uses Google Analytics.
-This happens only if you accept third party cookies.
-I have configured Google Analytics so that IP addresses are anonymized.
-
-Use the following option to grant or revoke collecting data and using cookies.
-
-++++
-<p>
-<input type="checkbox" id="enableGA"> Enable Google Analytics
-</p>
-++++
+GitHub, as a hosting provider, may have insight into visitor data such as IP addresses and visited pages.

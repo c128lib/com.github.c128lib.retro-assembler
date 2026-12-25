@@ -37,7 +37,7 @@ import java.io.File
  * val step = CommandStep("compile", "kickass")
  *     .from("src/main.asm")
  *     .to("build/main.prg")
- *     + "-cpu" + "6510"
+ *     + "-cpu" + "8502"
  *     + "-o" + outputPath
  * ```
  */
